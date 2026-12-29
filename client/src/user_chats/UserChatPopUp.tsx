@@ -3,13 +3,13 @@ import Loading from "../loading/Loading";
 import { File, SendIcon, Settings2, X } from "lucide-react";
 import { useUserChatStore } from "./useUserChatStore";
 import { useUserStore } from "../user_profiles/useUserStore";
-import type { IUserChatPopUp } from "./model";
+import type { IUserChatPopUp } from "./user-chat_model";
 import { useEffect } from "react";
 
 export default function UserChatPopUp(props: IUserChatPopUp) {
     const chosenMessageIds = useUserChatStore((state) => state.chosenMessageIds);
 
-    const text = useUserChatStore((state) => state.text);
+    const text = useUserChatStore((state) => state.message);
     const setText = useUserChatStore((state) => state.setText);
 
     const chosenMessage = useUserChatStore((state) => state.chosenMessage);
@@ -33,9 +33,9 @@ export default function UserChatPopUp(props: IUserChatPopUp) {
             selectMode && 
             chosenMessageIds.length === 1 && 
             chosenMessage && 
-            chosenMessage.text !== "This message has been deleted"
+            chosenMessage.message !== "This message has been deleted"
         ) {
-            setText(chosenMessage.text);
+            setText(chosenMessage.message);
         } else {
             setText("");
         }
@@ -46,7 +46,7 @@ export default function UserChatPopUp(props: IUserChatPopUp) {
         if (props.userChat.isProcessing) return;
 
         if (selectMode && chosenMessage) {
-            if (!text.trim() || chosenMessage.text.trim() === text.trim()) {
+            if (!text.trim() || chosenMessage.message.trim() === text.trim()) {
                 setChosenMessage(null);
                 setText("");
                 setSelectMode(false);

@@ -1,6 +1,6 @@
 import cn from "../cn";
 import { FileIcon } from "lucide-react";
-import type { IUserMessageData } from "./model";
+import type { IUserMessageData } from "./user-chat_model";
 import { useUserChatStore } from "./useUserChatStore";
 import { useUserStore } from "../user_profiles/useUserStore";
 
@@ -62,7 +62,7 @@ export default function MessageBubble(props: IUserMessageData) {
                 </div>
             ) : null}
             <div className="wrap-break-word font-medium text-base">
-                {props.chat.text}
+                {props.chat.message}
             </div>
             {new Date(props.chat.created_at).getSeconds() !== new Date(props.chat.updated_at).getSeconds() ? (
                 <div className="flex flex-col gap-1">

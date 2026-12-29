@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import Loading from "../loading/Loading";
 import { useUserChatStore } from "./useUserChatStore";
 import { useUserStore } from "../user_profiles/useUserStore";
-import type { IUserChatFilesPopUp } from "./model";
+import type { IUserChatFilesPopUp } from "./user-chat_model";
 import UserChatFileList from "./UserChatFileList";
 
 export default function UserChatFilesPopUp(props: IUserChatFilesPopUp) {

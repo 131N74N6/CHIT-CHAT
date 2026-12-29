@@ -1,20 +1,46 @@
 {
   "name": "api",
-  "version": "1.0.50",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/index.js",
   "scripts": {
-    "dev": "bun run --preload ./src/bypass.ts --watch src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node --watch src/index.ts",
+    "build": "rimraf dist && tsc",
+    "start": "node dist/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "ts.check": "tsc --project tsconfig.json"
   },
+  "pre-commit": [
+    "build",
+    "ts.check"
+  ],
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
   "dependencies": {
-    "@elysiajs/cors": "^1.4.2",
-    "@openrouter/sdk": "^1.2.119",
-    "better-auth": "^1.7.4",
-    "cloudinary": "^2.11.0",
-    "elysia": "latest",
-    "mongodb": "^7.6.0"
+    "@openrouter/sdk": "^0.13.31",
+    "better-auth": "^1.7.32",
+    "better-auth-firestore": "^1.3.6",
+    "cloudinary": "^2.10.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.4.0",
+    "firebase-admin": "^14.7.0",
+    "multer": "^2.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "bun-types": "latest"
-  },
-  "module": "src/index.js"
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.2.0",
+    "@types/node": "^26.1.1",
+    "rimraf": "^6.1.3",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
+  }
 }

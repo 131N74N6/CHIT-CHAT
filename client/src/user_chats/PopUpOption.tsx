@@ -1,5 +1,5 @@
 import cn from "../cn";
-import type { iPopUpOptionForUser } from "./model";
+import type { iPopUpOptionForUser } from "./user-chat_model";
 import { useUserChatStore } from "./useUserChatStore";
 
 export default function PopUpOption(props: iPopUpOptionForUser) {

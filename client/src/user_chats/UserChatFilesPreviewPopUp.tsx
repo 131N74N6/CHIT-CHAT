@@ -2,11 +2,11 @@ import { MessageCircle, FilesIcon, SendIcon, X } from "lucide-react";
 import FileViewer from "./FileViewer";
 import cn from "../cn";
 import { useUserChatStore } from "./useUserChatStore";
-import type { IUserChatFilesPreviewPopUp } from "./model";
+import type { IUserChatFilesPreviewPopUp } from "./user-chat_model";
 import { useUserStore } from "../user_profiles/useUserStore";
 
 export default function UserChatFilesPreviewPopUp(props: IUserChatFilesPreviewPopUp) {
-    const text = useUserChatStore((state) => state.text);
+    const text = useUserChatStore((state) => state.message);
     const setText = useUserChatStore((state) => state.setText);
 
     const chosenFiles = useUserChatStore((state) => state.chosenFiles);

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { IUserChatState } from "./model";
+import type { IUserChatState } from "./user-chat_model";
 import { persist } from "zustand/middleware";
 
 export const useUserChatStore = create<IUserChatState>()(persist((set) => ({
@@ -44,7 +44,7 @@ export const useUserChatStore = create<IUserChatState>()(persist((set) => ({
             showUserChatFilesPopUp: false,
             showUserMedia: false,
             showUserChatPopUp: false,
-            text: "", 
+            message: "", 
             openPopUpOption: false
         })
     },
@@ -64,8 +64,8 @@ export const useUserChatStore = create<IUserChatState>()(persist((set) => ({
     showUserChatPopUp: false,
     setShowUserChatPopUp: (showUserChatPopUp) => set({ showUserChatPopUp }),
 
-    text: "",
-    setText: (text) => set({ text }),
+    message: "",
+    setText: (message) => set({ message }),
 }), {
     name: "user_chats",
     partialize: (state) => ({ 

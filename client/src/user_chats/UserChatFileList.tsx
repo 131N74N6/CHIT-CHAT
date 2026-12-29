@@ -3,7 +3,7 @@ import {
     FileText, FileTypeCorner, FolderArchive, Paperclip, Sheet, Table 
 } from "lucide-react";
 import cn from "../cn";
-import type { IUserChatFile, IUserChatFiles } from "./model";
+import type { IUserChatFile, IUserChatFiles } from "./user-chat_model";
 
 export default function UserChatFileList(props: IUserChatFiles) {
     return (

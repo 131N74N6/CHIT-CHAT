@@ -1,6 +1,6 @@
 import MessageBubble from "./MessageBubble";
 import { useCallback, useEffect, useRef } from "react";
-import type { IUserMessageList } from "./model";
+import type { IUserMessageList } from "./user-chat_model";
 import { useUserStore } from "../user_profiles/useUserStore";
 
 export default function MessageList(props: IUserMessageList) {

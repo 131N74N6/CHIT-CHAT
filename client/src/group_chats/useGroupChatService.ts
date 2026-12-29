@@ -33,8 +33,8 @@ export default function useGroupChatService() {
 
     const changeChosenMessageMt = useMutation({
         mutationFn: async (id: string) => {
-            const endpoint = `/api/v1/groups/chats`;
-            const data = JSON.stringify({ _id: id.trim(), text: groupMessage.trim(), group_id: groupId });
+            const endpoint = "/api/v1/groups-chats";
+            const data = JSON.stringify({ id: id.trim(), message: groupMessage.trim(), group_id: groupId });
             await apiRequest(endpoint, { body: data, method: "PUT" });
         },
         onError: (error) => {
@@ -51,8 +51,9 @@ export default function useGroupChatService() {
 
     const clearAllMessageFromGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/chats/clear?group_id=${groupId}`;
-            await apiRequest(endpoint, { method: "DELETE" });
+            const endpoint = "/api/v1/groups-chats/clear-all";
+            const data = JSON.stringify({ group_id: groupId });
+            await apiRequest(endpoint, { body: data, method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -70,7 +71,7 @@ export default function useGroupChatService() {
 
     const clearChosenMessageFromGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/chats/clear/bulk`;
+            const endpoint = "/api/v1/groups-chats/clear-chosen";
             const data = JSON.stringify({ group_id: groupId, message_ids: chosenMessageIdsFromGroup });
             await apiRequest(endpoint, {body: data, method: "DELETE" });
         },
@@ -90,8 +91,9 @@ export default function useGroupChatService() {
 
     const deleteAllMessagesFromGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/chats?group_id=${groupId}`;
-            await apiRequest(endpoint, {  method: "DELETE" });
+            const endpoint = "/api/v1/groups-chats/rm-all";
+            const data = JSON.stringify({ group_id: groupId });
+            await apiRequest(endpoint, { body: data, method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -109,7 +111,7 @@ export default function useGroupChatService() {
 
     const deleteChosenMessagesFromGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/chats/bulk`;
+            const endpoint = "/api/v1/groups-chats/rm-chosen";
             const data = JSON.stringify({ group_id: groupId, message_ids: chosenMessageIdsFromGroup });
             await apiRequest(endpoint, {body: data, method: "DELETE" });
         },
@@ -149,11 +151,11 @@ export default function useGroupChatService() {
     
     const sendChatToGroup = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/chats`;
+            const endpoint = `/api/v1/groups-chats`;
             const newMessage = new FormData();
             newMessage.append("group_id", groupId);
 
-            if (groupMessage.trim()) newMessage.append("text", groupMessage.trim());
+            if (groupMessage.trim()) newMessage.append("message", groupMessage.trim());
 
             if (chosenFiles && chosenFiles.length > 0) {
                 for (let t = 0; t < chosenFiles.length; t++) {
@@ -179,7 +181,7 @@ export default function useGroupChatService() {
     const showFilesThatSentToGroup = useQuery({
         enabled: !!groupMessageId && !!groupId && groupMessageId !== "",
         queryFn: async () => {
-            const endpoint = `/api/v1/groups/chats/files?_id=${groupMessageId}`;
+            const endpoint = `/api/v1/groups-chats/files?_id=${groupMessageId}`;
             const request = await apiRequest<IGroupMessageFiles>(endpoint, { method: "GET" });
             return request.data;
         },
@@ -194,7 +196,7 @@ export default function useGroupChatService() {
         },
         initialPageParam: 1,
         queryFn: async ({pageParam = 1}: { pageParam?: number }) => {
-            const endpoint = `/api/v1/groups/chats?group_id=${groupId}&page=${pageParam}&limit=${52}`;
+            const endpoint = `/api/v1/groups-chats?group_id=${groupId}&page=${pageParam}&limit=${52}`;
             const request = await apiRequest<IGroupMessage[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },
