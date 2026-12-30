@@ -3,7 +3,7 @@ import { OpenRouter } from "@openrouter/sdk";
 const ai = new OpenRouter({ apiKey: process.env.OPEN_ROUTER_API_KEY });
 const model = process.env.OPEN_ROUTER_AI_MODEL;
 
-export async function aiService(commands: string) {
+export async function processQuestion(commands: string) {
     try {
         const response: any = await ai.chat.send({
             chatRequest: {

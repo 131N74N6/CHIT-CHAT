@@ -3,7 +3,7 @@ import { Camera, MessageCircle, UserCircle, X } from "lucide-react";
 import Loading from "../loading/Loading";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import { useGroupProfileStore } from "./useGroupProfileStore";
-import type { IGroupProfileDetailPopUp } from "./model";
+import type { IGroupProfileDetailPopUp } from "./group_model";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
 import { useEffect } from "react";
 

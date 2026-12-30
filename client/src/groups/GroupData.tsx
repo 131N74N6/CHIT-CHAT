@@ -1,4 +1,4 @@
-import type { IGroupProfileData } from "./model";
+import type { IGroupProfileData } from "./group_model";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
 import { useGroupProfileStore } from "./useGroupProfileStore";

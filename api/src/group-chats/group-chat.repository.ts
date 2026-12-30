@@ -92,7 +92,7 @@ class GroupChatRepository {
         if (groupMembers.empty) throw new ChitChatApiError(404, "group members not found");
 
         return groupMembers.docs
-        .map((doc) => firebaseHelpers.toDoc<TGroupMember["data"]>(doc))
+        .map((doc) => firebaseHelpers.toDoc<TGroupMember["schema"]["data"]>(doc))
         .map((doc) => ({ user_id: doc.user_id }));
     }
 
@@ -110,14 +110,14 @@ class GroupChatRepository {
     }
 
     async sendMessages(props: TGroupChat["schema"]["sendResult"]) {
-        const groupProfileSnap = await firebaseCollections.group_profiles
+        const groupSnap = await firebaseCollections.groups
         .doc(props.group_id.trim())
         .get();
 
-        if (!groupProfileSnap.exists) throw new ChitChatApiError(404, "group not found");
+        if (!groupSnap.exists) throw new ChitChatApiError(404, "group not found");
 
-        const groupProfile = groupProfileSnap.data();
-        if (!groupProfile) throw new ChitChatApiError(404, "failed to get group");
+        const group = groupSnap.data();
+        if (!group) throw new ChitChatApiError(404, "failed to get group");
 
         const userSnap = await firebaseCollections.users
         .doc(props.sender_id.trim())
@@ -129,19 +129,19 @@ class GroupChatRepository {
         if (!user) throw new ChitChatApiError(404, "failed to get user");
 
         const groupChatRef = firebaseHelpers.collectionRef(firebaseCollections.group_chats);
-        await groupChatRef.set({
+        await groupChatRef.set(firebaseHelpers.compact({
             id: groupChatRef.id.trim(),
             created_at: new Date(),
             files: props.files,
-            files_total: props.files_total,
-            group_id: groupProfile.id.trim(),
+            files_total: props.files ? props.files.length : 0,
+            group_id: group.id.trim(),
             hidden_for: [],
-            group_name: groupProfile.group_name.trim(),
+            group_name: group.group_name.trim(),
             sender_id: user.id.trim(),
             sender_name: user.name.trim(),
             message: props.message.trim(),
             updated_at: new Date()
-        });
+        }));
     }
 
     async showAllMessages(props: Omit<TGroupChat["schema"]["filtered"], "message_ids">) {
@@ -170,19 +170,6 @@ class GroupChatRepository {
                 updated_at: doc.updated_at 
             }
         });
-    }
-
-    async showUploadedFilesByMessageId(id: string) {
-        const groupChatSnap = await firebaseCollections.group_chats
-        .doc(id.trim())
-        .get();
-
-        if (!groupChatSnap.exists) throw new ChitChatApiError(404, "group message not found");
-
-        const groupChats = groupChatSnap.data() as TGroupChat["schema"]["data"];
-        if (!groupChats) throw new ChitChatApiError(404, "failed to get group message");
-
-        return groupChats.files.map((file) => file);
     }
 }
 

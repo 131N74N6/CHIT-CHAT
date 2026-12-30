@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
-import type { UserData } from "./model";
+import type { UserData } from "./user_model";
 import cn from "../cn";
 import { UserMinus2 } from "lucide-react";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { useUserStore } from "./useUserStore";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 
 export default function UserData(props: UserData) {
     const navigate = useNavigate();

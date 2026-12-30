@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import UserChatFileList from "../user_chats/UserChatFileList";
 import { useGroupChatStore } from "./useGroupChatStore";
 import Loading from "../loading/Loading";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
 import type { IGroupChatFilesPopUp } from "./model";
 

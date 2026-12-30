@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useMessageStore } from "../alert/useMessageStore";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "../api";
 

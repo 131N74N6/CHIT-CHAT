@@ -18,10 +18,10 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
         });
 
         if (!session) {
-        return res.status(401).json({
-            success: false,
-            message: "Unauthorized: Sesi tidak valid atau sudah kedaluwarsa.",
-        });
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized: invalid session or expired session",
+            });
         }
 
         req.user = session.user;
@@ -31,7 +31,7 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
     } catch (error) {
         return res.status(500).json({
             success: false,
-            message: "Terjadi kesalahan saat memverifikasi sesi.",
+            message: "Failed to verify login session",
         });
     }
 };

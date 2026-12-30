@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useChatbotStore } from "./useChatbotStore";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { useMessageStore } from "../alert/useMessageStore";
 import { apiRequest } from "../api";
 import type { IMessageBot } from "./model";

@@ -1,17 +1,15 @@
 import { Router } from "express";
-import { verifyToken } from "../auths/auth.middleware";
-import { askAi, deleteAllChats, deleteChosenChats, showAllResults, showDetailResult } from "./chatbot.controller";
+import { authMiddleware } from "../auths/auth.middleware";
+import chatBotController from "./chatbot.controller";
 
 const chatBotRouters = Router();
 
-chatBotRouters.delete("/rm-all", verifyToken, deleteAllChats);
+chatBotRouters.delete("/all", authMiddleware, chatBotController.deleteAllMessages);
 
-chatBotRouters.delete("/rm-chosen", verifyToken, deleteChosenChats);
+chatBotRouters.delete("/chosen", authMiddleware, chatBotController.deleteChosenMessages);
 
-chatBotRouters.get("/show-all", verifyToken, showAllResults);
+chatBotRouters.get("/", authMiddleware, chatBotController.showAllChatBotResults);
 
-chatBotRouters.get("/show/:_id", verifyToken, showDetailResult);
-
-chatBotRouters.post("/ask-ai", verifyToken, askAi);
+chatBotRouters.post("/", authMiddleware, chatBotController.sendQuestion);
 
 export default chatBotRouters;

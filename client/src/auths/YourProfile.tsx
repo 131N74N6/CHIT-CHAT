@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import useUserProfileService from "../user_profiles/useUserProfileService";
+import useUserProfileService from "../users/useUserProfileService";
 import { useMessageStore } from "../alert/useMessageStore";
 import Loading from "../loading/Loading";
 import Navbar from "../navbar/Navbar";
@@ -7,7 +7,7 @@ import { ArrowBigLeft, X } from "lucide-react";
 import Alert from "../alert/Alert";
 import cn from "../cn";
 import useAuthService from "./useAuthService";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { useNavigate } from "react-router-dom";
 
 export default function YourProfile() {

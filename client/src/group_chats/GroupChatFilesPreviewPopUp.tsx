@@ -3,7 +3,7 @@ import cn from "../cn";
 import FileViewer from "../user_chats/FileViewer";
 import { useGroupChatStore } from "./useGroupChatStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 import type { IGroupChatFilesPreviewPopUp } from "./model";
 
 export default function GroupChatFilesPreviewPopUp(props: IGroupChatFilesPreviewPopUp) {

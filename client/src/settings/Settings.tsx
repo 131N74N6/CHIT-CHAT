@@ -1,9 +1,9 @@
 import { ImageMinus, UserMinus, UserPen } from "lucide-react";
 import useAuthService from "../auths/useAuthService";
 import Navbar from "../navbar/Navbar";
-import useUserProfileService from "../user_profiles/useUserProfileService";
+import useUserProfileService from "../users/useUserProfileService";
 import cn from "../cn";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { useNavigate } from "react-router-dom";
 
 export default function Settings() {

@@ -9,12 +9,12 @@ import type { AuthServiceApi } from "../../../api/src/auths/model";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { useAuthStore } from "./useAuthStore";
 import { useEffect } from "react";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 import { apiRequest } from "../api";
-import useUserProfileWebSocket from "../user_profiles/useUserProfileWebSocket";
+import useUserProfileWebSocket from "../users/useUserProfileWebSocket";
 
 export default function useAuthService() {
     const navigate = useNavigate();

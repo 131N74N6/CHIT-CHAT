@@ -135,7 +135,9 @@ class GroupChatController {
     
     async showAllMediaInClickedChat(req: Request, res: Response) {
         const chatId = this.requireParam(req, "chat_id");
-        const media = await groupChatService.showUploadedFilesByMessageId(chatId);
+        const currentUser = this.requireUser(req);
+
+        const media = await groupChatService.showUploadedFilesByMessageId(chatId, currentUser.id);
         res.status(200).json({ 
             data: media, 
             message: "group message files retrieved successfully", 

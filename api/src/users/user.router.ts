@@ -1,30 +1,20 @@
 import { Router } from "express";
 import { authMiddleware } from "../auths/auth.middleware";
-import { 
-    changeUser, 
-    deleteOldProfilePicture, 
-    deleteUser, 
-    joinRoom, 
-    showAllUsers, 
-    showCurrentUser, 
-    showReceiverProfile 
-} from "./user.controller";
+import userController from "./user.controller";
 import userMiddleware from "./user.middleware";
 
 const userProfileRouters = Router();
 
-userProfileRouters.delete("/rm", authMiddleware, deleteUser);
+userProfileRouters.delete("/", authMiddleware, userController.deleteUser);
 
-userProfileRouters.delete("/rm-pict", authMiddleware, deleteOldProfilePicture);
+userProfileRouters.delete("/picture", authMiddleware, userController.deleteOldProfilePicture);
 
-userProfileRouters.get("/show", authMiddleware, showCurrentUser);
+userProfileRouters.get("/", authMiddleware, userController.showAllUsers);
 
-userProfileRouters.get("/show-all", authMiddleware, showAllUsers);
+userProfileRouters.get("/me", authMiddleware, userController.showCurrentUser);
 
-userProfileRouters.get("/other/:receiver_id", authMiddleware, showReceiverProfile);
+userProfileRouters.get("/other/:other_user_id", authMiddleware, userController.showOtherUser);
 
-userProfileRouters.put("/join-room", authMiddleware, joinRoom);
-
-userProfileRouters.put("/remake", authMiddleware, userMiddleware.filePremission, changeUser);
+userProfileRouters.put("/", authMiddleware, userMiddleware.filePremission, userController.changeUser);
 
 export default userProfileRouters;

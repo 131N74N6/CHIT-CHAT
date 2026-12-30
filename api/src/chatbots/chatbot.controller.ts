@@ -1,82 +1,62 @@
 import { Request, Response } from "express";
-import { ChatBot } from "../errors/chatbot.model";
-import { aiService } from "../ai/ai.service";
+import { ChitChatApiError } from "../errors/error.service";
+import chatBotService from "./chatbot.service";
+import { chatBotSchema } from "./chatbot.model";
 
-export async function askAi(req: Request, res: Response) {
-    try {
-        const createdAt = new Date().toISOString();
-        const userId = req.user?.id;
-        const { question } = req.body;
+class ChatBotController {
+    async deleteAllMessages(req: Request, res: Response) {
+        await chatBotService.deleteAllMessages(this.requireUser(req).id);
 
-        if (!question) return res.status(400).json({ message: "please insert your question" });
-        
-        const newQuestion = new ChatBot({
-            created_at: createdAt,
-            question: question,
-            role: "user/human",
-            user_id: userId
+        res.status(200).json({ 
+            message: "all messages whith bot has been deleted",
+            success: true
         });
-        
-        await newQuestion.save();
-        
-        const botAnswer = await aiService(question);
-        const newBotResponse = new ChatBot({
-            created_at: createdAt,
-            answer: botAnswer.result,
-            role: "ai/bot",
-            question_id: newQuestion._id,
-            user_id: userId
+    }
+    
+    async deleteChosenMessages(req: Request, res: Response) {
+        await chatBotService.deleteChosenMessages(req.body.message_ids);
+
+        res.status(200).json({ 
+            message: "chosen messages whith bot has been deleted",
+            success: true
+        });
+    }
+
+    async sendQuestion(req: Request, res: Response) {
+        const question = await chatBotService.sendQuestion(chatBotSchema.shape.addQuestion.parse({
+            question: req.body.question,
+            user_id: this.requireUser(req).id
+        }));
+
+        res.status(200).json({ 
+            data: question,
+            message: "your question has been accepted",
+            success: true
+        });
+    }
+
+    private requireUser(req: Request) {
+        const user = req.user;
+        if (!user) throw new ChitChatApiError(401, "you are unauthorized");
+        return user;
+    }
+    
+    async showAllChatBotResults(req: Request, res: Response) {
+        const page = parseInt(req.query.page as string);
+        const limit = parseInt(req.query.limit as string);
+
+        const messages = await chatBotService.showAllChatBotResults({
+            limit: limit, page: page, user_id: this.requireUser(req).id
         });
 
-        await newBotResponse.save();
-
-        res.status(200).json({ message: newQuestion.question });
-    } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "something went wrong" });
+        res.status(200).json({ 
+            data: messages,
+            message: "all messages with bot has been retrieved successfully",
+            success: true
+        });
     }
 }
 
-export async function deleteAllChats(req: Request, res: Response) {
-    try {
-        const userId = req.user?.id;
-        await ChatBot.deleteMany({ user_id: userId });
-        res.status(200).json({ message: "all chats whit bot deleted" });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
-    }
-}
+const chatBotController = new ChatBotController();
 
-export async function deleteChosenChats(req: Request, res: Response) {
-    try {
-        const ids: string[] = req.body.selectedIds;
-        await ChatBot.deleteMany({ _id: { $in: ids } });
-        res.status(200).json({ message: "chat with bot deleted" });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
-    }
-}
-
-export async function showAllResults(req: Request, res: Response) {
-    try {
-        const userId = req.user?.id;
-        const page = parseInt(req.query.page as string) || 1;
-        const limit = parseInt(req.query.limit as string) || 14;
-        const skip = (page - 1) * limit;
-
-        const results = await ChatBot.find({ user_id: userId }).limit(limit).skip(skip).sort({ created_at: -1 });
-        res.status(200).json(results);
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
-    }
-}
-
-export async function showDetailResult(req: Request, res: Response) {
-    try {
-        const id = req.params._id;
-        const result = await ChatBot.findOne({ _id: id });
-        res.status(200).json(result);
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
-    }
-}
+export default chatBotController;

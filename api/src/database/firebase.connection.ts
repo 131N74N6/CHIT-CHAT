@@ -23,7 +23,7 @@ function connect() {
 
     const firestore = getFirestore();
     firestore.settings({ preferRest: true });
-
+    // console.log("connected to firebase/firestore");
     return firestore;
 }
 

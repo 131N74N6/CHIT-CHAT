@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { IGroupProfileState } from "./model";
+import type { IGroupProfileState } from "./group_model";
 
 export const useGroupProfileStore = create<IGroupProfileState>((set) => ({
     groupDescription: "",

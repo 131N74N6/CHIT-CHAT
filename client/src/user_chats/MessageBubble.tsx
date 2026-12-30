@@ -2,7 +2,7 @@ import cn from "../cn";
 import { FileIcon } from "lucide-react";
 import type { IUserMessageData } from "./user-chat_model";
 import { useUserChatStore } from "./useUserChatStore";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 
 export default function MessageBubble(props: IUserMessageData) {
     const setShowUserMedia = useUserChatStore((state) => state.setShowUserMedia);

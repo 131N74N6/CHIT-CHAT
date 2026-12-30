@@ -4,7 +4,7 @@ import cn from "../cn";
 import { MessageCircle, X } from "lucide-react";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { useUserStore } from "./useUserStore";
-import type { IUserProfilePopUp } from "./model";
+import type { IUserProfilePopUp } from "./user_model";
 
 export default function UserProfilePopUp(props: IUserProfilePopUp) {
     const setShowUserMedia = useUserChatStore((state) => state.setShowUserMedia);

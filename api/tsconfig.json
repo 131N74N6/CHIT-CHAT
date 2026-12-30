@@ -1,11 +1,17 @@
 {
     "compilerOptions": {
+        "forceConsistentCasingInFileNames": true,
         "lib": ["esnext", "DOM"],
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
         "outDir": "dist",
+        "resolveJsonModule": true,
+        "rootDir": "./src",
         "skipLibCheck": true,
         "sourceMap": true,
         "strict": true,
-        "rootDir": "./src",
+        "target": "esnext",
+        "types": ["node"],
         "typeRoots": ["./types", "./node_modules/@types"]
     }
 }

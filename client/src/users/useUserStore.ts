@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { UserState } from "./model";
+import type { UserState } from "./user_model";
 import { persist } from "zustand/middleware";
 
 export const useUserStore = create<UserState>()(persist((set) => ({

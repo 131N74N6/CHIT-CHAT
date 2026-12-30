@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import MessageBubble from "./MessageBubble";
 import type { IGroupMessageList } from "./model";
 

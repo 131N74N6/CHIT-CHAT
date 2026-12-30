@@ -8,7 +8,6 @@ import { CloudinaryUploadResult } from "../cloudinary/cloudinary.model";
 class UserChatService {
     async changeMessage(props: TUserChat["schema"]["changeResult"]) {
         const message = await userChatRepository.findOneMessage(props.id);
-        if (!message) throw new ChitChatApiError(404, "message not found");
 
         if (message.sender_id !== props.sender_id) {
             throw new ChitChatApiError(403, "you are not allowed to change this message");
@@ -125,7 +124,8 @@ class UserChatService {
                 v2.uploader
                 .destroy(media.public_id, { resource_type: media.resource_type })
                 .catch(() => {
-                    throw new ChitChatApiError(502, `failed to delete media ${media.file_name} from storage`);
+                    const filename = media.file_name;
+                    throw new ChitChatApiError(502, `failed to delete media ${filename} from storage`);
                 })
             );
         }
@@ -145,7 +145,6 @@ class UserChatService {
 
     async sendMessage(props: TUserChat["schema"]["addRaw"]) {
         const files = props.files ?? [];
-        const filesTotal = files.length;
         const uploaded: CloudinaryUploadResult[] = [];
 
         try {
@@ -172,7 +171,6 @@ class UserChatService {
 
         await userChatRepository.sendMessage({
             files: uploaded,
-            files_total: filesTotal,
             message: props.message ?? "",
             receiver_id: props.receiver_id,
             sender_id: props.sender_id,

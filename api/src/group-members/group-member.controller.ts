@@ -1,82 +1,110 @@
-import { AuthRequest } from "../auths/auth.middleware";
-import { io } from "../services/socket_io.service";
 import { Request, Response } from "express";
-import { User } from "../errors/user.model";
-import { Rooms } from "../errors/room.model";
+import { ChitChatApiError } from "../errors/error.service";
+import { groupMemberSchema } from "./group-member.model";
+import groupMemberService from "./group-member.service";
 
-export async function isRoomOwner(req: AuthRequest, res: Response) {
-    try {
-        const currentUserId = req.user?.user_id;
-        const roomId = req.params.room_id;
+class GroupMemberController {
+    async isGroupOwner(req: Request, res: Response) {
+        const chosen = groupMemberSchema.shape.filtered.pick({ id: true, user_id: true });
 
-        const room = await Rooms.findOne({ _id: roomId });
-        if (!room) return res.status(404).json({ message: "room not found" });
+        const isOwner = await groupMemberService.isGroupOwner(chosen.parse({
+            id: req.body.id,
+            user_id: this.requireUser(req).id
+        }));
 
-        const isOwner = room.creator_id.toString() === currentUserId;
-        res.status(200).json(isOwner);
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
+        res.status(200).json({
+            data: isOwner,
+            message: "group owner validation success",
+            success: true
+        });
     }
-}
 
-export async function kickMember(req: Request, res: Response) {
-    try {
-        const userId = req.params.user_id;
-        const roomId = req.params.room_id;
+    async joinGroup(req: Request, res: Response) {
+        const chosen = groupMemberSchema.shape.filtered.pick({ group_id: true, user_id: true });
 
-        const updated = await User.findOneAndUpdate({ _id: userId }, {
-            $pull: { room_id: roomId }
+        await groupMemberService.joinGroup(chosen.parse({
+            group_id: req.body.group_id,
+            user_id: this.requireUser(req).id
+        }));
+
+        res.status(200).json({
+            message: "you have joined to group",
+            success: true
         });
-
-        io.to(`room-member:${roomId}`)
-        .to(`available-room:${userId}`)
-        .emit("room:member-kicked", {
-            _id: updated?._id,
-            profile_picture: updated?.profile_picture,
-            username: updated?.username
-        });
-
-        res.status(200).json({ message: "1 member kicked" });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
     }
-}
 
-export async function leftRoom(req: AuthRequest, res: Response) {
-    try {
-        const userId = req.user?.user_id;
-        const roomId = req.params.room_id;
-
-        const updated = await User.findOneAndUpdate({ _id: userId }, {
-            $pull: { room_id: roomId }
+    async kickMember(req: Request, res: Response) {
+        const chosen = groupMemberSchema.shape.filtered.pick({
+            group_id: true, id: true, user_id: true
         });
 
-        io.to(`room-member:${roomId}`)
-        .to(`available-room:${userId}`)
-        .emit("user:left-room-successfully", {
-            _id: updated?._id,
-            profile_picture: updated?.profile_picture,
-            username: updated?.username
-        });
+        await groupMemberService.kickMember(chosen.parse({
+            id: req.body.id,
+            group_id: req.body.group_id,
+            user_id: this.requireUser(req).id
+        }));
 
-        res.status(200).json({ message: "you left the room" });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
+        res.status(200).json({ 
+            message: "you have kicked from group", 
+            success: true 
+        });
     }
-}
 
-export async function showRoomMember(req: Request, res: Response) {
-    try {
-        const roomIdParam = req.params.room_id;
-        const roomId = Array.isArray(roomIdParam) ? roomIdParam[0] : roomIdParam;
+    async leftGroup(req: Request, res: Response) {
+        const chosen = groupMemberSchema.shape.filtered.pick({
+            group_id: true, id: true, user_id: true
+        });
+
+        await groupMemberService.leftGroup(chosen.parse({
+            id: req.body.id,
+            group_id: req.body.group_id,
+            user_id: this.requireUser(req).id
+        }));
+
+        res.status(200).json({ 
+            message: "you have left the group", 
+            success: true 
+        });
+    }
+
+    private requireParam(req: Request, name: string) {
+        const raw = req.params[name];
+        const value = Array.isArray(raw) ? raw[0] : raw;
+        if (!value || !value.trim()) throw new ChitChatApiError(401, `invalid ${name}`);
+        return value;
+    }
+    
+    private requireUser(req: Request) {
+        const currentUser = req.user;
+        if (!currentUser) throw new ChitChatApiError(401, "unauthorized, please sign in first");
+        return currentUser;
+    }
+
+    async showAllMembers(req: Request, res: Response) {
+        const groupId = this.requireParam(req, "group_id");
         
-        const page = parseInt(req.query.page as string) || 1;
-        const limit = parseInt(req.query.limit as string) || 14;
-        const skip = (page - 1) * limit;
+        const chosen = groupMemberSchema.shape.filtered.pick({
+            group_id: true, limit: true, page: true, username: true
+        });
 
-        const member = await User.find({ room_id: roomId }).limit(limit).skip(skip);
-        res.status(200).json(member);
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
+        const page = parseInt(req.query.page as string);
+        const limit = parseInt(req.query.limit as string);
+
+        const members = await groupMemberService.showAllMembers(chosen.parse({
+            group_id: groupId,
+            limit: limit,
+            page: page,
+            username: req.query.username
+        }));
+
+        res.status(200).json({
+            data: members,
+            message: "group member retrieved successfully",
+            success: true
+        });
     }
 }
+
+const groupMemberController = new GroupMemberController();
+
+export default groupMemberController;

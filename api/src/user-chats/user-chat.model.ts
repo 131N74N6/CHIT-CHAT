@@ -11,9 +11,6 @@ export const userChatSchema = z.object({
             .refine((file) => userChatMiddleware.acceptedFileType.includes(file.mimetype.split("/")[0]), "unsupported file type")
         )),
 
-        files_total: z.number({ error: "file total is required" })
-        .max(20, "maximum file total is 10"),
-
         message: z.optional(z.string({ error: "invalid message" })),
         receiver_id: z.string({ error: "invalid receiver" }),
         sender_id: z.string({ error: "invalid sender" })
@@ -27,9 +24,6 @@ export const userChatSchema = z.object({
             resource_type: z.string({ error: "invalid file" }),
             url: z.string({ error: "failed to access file" })
         }))),
-        
-        files_total: z.number({ error: "file total is required" })
-        .max(20, "maximum file total is 10"),
 
         message: z.optional(z.string({ error: "invalid message" })),
         receiver_id: z.string({ error: "invalid receiver" }),
@@ -56,7 +50,7 @@ export const userChatSchema = z.object({
         }))),
 
         files_total: z.number({ error: "file total is required" })
-        .max(20, "maximum file total is 10"),
+        .max(10, "maximum file total is 10"),
         
         hidden_for: z.array(z.string({ error: "invalid user" })),
         message: z.optional(z.string({ error: "invalid message" })),

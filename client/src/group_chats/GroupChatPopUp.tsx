@@ -2,7 +2,7 @@ import Loading from "../loading/Loading";
 import { ArrowLeft, File, SendIcon, Settings2 } from "lucide-react";
 import { useGroupChatStore } from "./useGroupChatStore";
 import MessageList from "./MessageList";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
 import type { IGroupChatPopUp } from "./model";
 import { useEffect } from "react";

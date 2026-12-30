@@ -70,10 +70,10 @@ class UserChatRepository {
 
     async findOneMessage(id: string) {
         const messageSnap = await firebaseCollections.user_chats.doc(id.trim()).get();
-        if (!messageSnap.exists) throw new ChitChatApiError(404, "Message not found");
+        if (!messageSnap.exists) throw new ChitChatApiError(404, "message not found");
 
         const message = messageSnap.data();
-        if (!message) throw new ChitChatApiError(400, "Invalid message data");
+        if (!message) throw new ChitChatApiError(400, "invalid message data");
 
         return message as TUserChat["schema"]["data"];
     }
@@ -109,10 +109,10 @@ class UserChatRepository {
 
     async getChosenMessageFiles(message_id: string) {
         const messageSnap = await firebaseCollections.user_chats.doc(message_id).get();
-        if (!messageSnap.exists) throw new ChitChatApiError(404, "Message not found");
+        if (!messageSnap.exists) throw new ChitChatApiError(404, "message not found");
 
         const message = messageSnap.data();
-        if (!message) throw new ChitChatApiError(400, "Invalid message data");
+        if (!message) throw new ChitChatApiError(400, "invalid message data");
 
         return message.media ?? [];
     }
@@ -137,7 +137,7 @@ class UserChatRepository {
             created_at: new Date(),
             hidden_for: [],
             files: props.files || [],
-            files_total: props.files_total,
+            files_total: props.files ? props.files.length : 0,
             message: props.message?.trim() || "",
             receiver_id: props.receiver_id.trim(),
             sender_id: props.sender_id.trim(),

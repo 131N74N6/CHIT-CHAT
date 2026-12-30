@@ -6,10 +6,10 @@ import { useNavbarStore } from "../navbar/useNavbarStore";
 import { useRef } from "react";
 import { useMessageStore } from "../alert/useMessageStore";
 import { apiRequest, apiUpload } from "../api";
-import type { UserDetail, Users } from "./model";
+import type { UserDetail, Users } from "./user_model";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 import { useChatbotStore } from "../chatbots/useChatbotStore";
 
 export default function useUserProfileService() {

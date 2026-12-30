@@ -1,235 +1,95 @@
 import { Request, Response } from "express";
-import { AuthRequest } from "../auths/auth.middleware";
-import { Chats } from "../errors/error.service";
-import { User } from "../errors/user.model";
-import { CloudinaryUploadResult, uploadTOCloudinary } from "../cloudinary/cloudinary.service";
-import { v2 } from "cloudinary";
-import { Rooms } from "../errors/room.model";
-import { Types } from "mongoose";
-import { io } from "../services/socket_io.service";
+import userService from "./user.service";
+import { ChitChatApiError } from "../errors/error.service";
+import { userSchema } from "./user.model";
 
-export async function changeUser(req: AuthRequest, res: Response) {
-    try {
-        const currentUserId = req.user?.user_id;
-        const { address, gender, username } = req.body;
-        const selectedImage: Express.Multer.File | undefined = req.file;
+class UserController {
+    async changeUser(req: Request, res: Response) {
+        await userService.changeUser(userSchema.shape.changeRaw.parse({
+            id: this.requireUser(req).id,
+            address: req.body.address,
+            description: req.body.description,
+            gender: req.body.gender,
+            image: req.file,
+            name: req.body.name,
+        }));
 
-        const user = await User.findOne({ _id: currentUserId });
-        if (!user) return res.status(404).json({ message: "user not found" });
-
-        if (selectedImage) {
-            if (user.profile_picture && user.profile_picture.public_id) {
-                await v2.uploader.destroy(user.profile_picture.public_id, { 
-                    resource_type: user.profile_picture.resource_type 
-                });
-            }
-
-            const newImage = await uploadTOCloudinary({
-                file_buffer: selectedImage.buffer,
-                file_type: selectedImage.mimetype,
-                folder_name: "user_profile",
-                original_name: selectedImage.originalname
-            });
-
-            await User.updateOne({ _id: currentUserId }, {
-                $set: {
-                    address: address || user.address,
-                    gender: gender || user.gender,
-                    profile_picture: newImage || user.profile_picture,
-                    username: username || user.username
-                }
-            });
-        } else {
-            await User.updateOne({ _id: currentUserId }, {
-                $set: {
-                    address: address || user.address,
-                    gender: gender || user.gender,
-                    profile_picture: user.profile_picture,
-                    username: username || user.username
-                }
-            });
-        }
-
-        if (user.room_id.length > 0 && user.room_id) {
-            user.room_id.forEach(roomId => {
-                io.to(`room-chat:${roomId}`)
-                .to(`room-member:${roomId}`)
-                .emit("user-profile:changed", {
-                    _id: currentUserId,
-                    username: username
-                });
-            });
-        }
-
-        io.to(`available-user:${currentUserId}`)
-        .to(`user-profile:${currentUserId}`)
-        .emit("user-profile:changed", {
-            _id: currentUserId,
-            username: username
+        res.status(200).json({ 
+            message: "user data changed successfully", 
+            success: true 
         });
-
-        res.status(200).json({ message: "user profile updated" });
-    } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "something went wrong" });
     }
-}
+    
+    async deleteOldProfilePicture(req: Request, res: Response) {
+        await userService.deleteUserProfilePicture(this.requireUser(req).id);
 
-export async function deleteOldProfilePicture(req: AuthRequest, res: Response) {
-    try {
-        const userId = req.user?.user_id;
-        const { old_image } = req.body;
-
-        await Promise.all([
-            v2.uploader.destroy(old_image.public_id, { resource_type: old_image.resource_type }),
-            User.updateOne({ _id: userId }, { $set: { profile_picture: null } })
-        ]);
-
-        res.status(200).json({ message: "old picture deleted" });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
+        res.status(200).json({ 
+            message: "your profile picture has been deleted",
+            success: true 
+        });
     }
-}
+    
+    async deleteUser(req: Request, res: Response) {
+        await userService.deleteUser(this.requireUser(req).id);
 
-export async function deleteUser(req: AuthRequest, res: Response) {
-    try {
-        const currentUserId = req.user?.user_id;
-        const selectedMedia: CloudinaryUploadResult[] = [];
-
-        const chats = await Chats.find({ $or: [{ sender_id: currentUserId }, { receiver_id: currentUserId }] });
-        const chatsIds = chats.map(chat => chat._id);
-
-        const user = await User.findOne({ _id: currentUserId });
-        if (!user) return res.status(404).json({ message: "user not found" });
-
-        chats.forEach(chat => {
-            if (chat.media.length > 0) {
-                chat.media.forEach(media => selectedMedia.push(media));
-            }
+        res.status(200).json({ 
+            message: "user has been deleted successfully", 
+            success: true
         });
-
-        const deleteFromCloudinary = selectedMedia.map(media => {
-            return v2.uploader.destroy(media.public_id, { resource_type: media.resource_type });
-        });
-
-        await Promise.all([
-            ...deleteFromCloudinary,
-            v2.uploader.destroy(user.profile_picture.public_id, { resource_type: user.profile_picture.resource_type }),
-            Rooms.deleteMany({ creator_id: currentUserId }),
-            Chats.deleteMany({ _id: { $in: chatsIds } }),
-            User.deleteOne({ _id: currentUserId })
-        ]);
-
-        user.room_id.forEach(roomId => {
-            io.to(`room-chat:${roomId}`)
-            .to(`room-member:${roomId}`)
-            .emit("user:deleted", {
-                _id: user._id,
-                profile_picture: user.profile_picture,
-                username: user.username
-            });
-        });
-
-        io.to(`user-chat:${user._id}`)
-        .to(`user-profile:${user._id}`)
-        .to(`available-user:${user._id}`)
-        .emit("user:deleted", {
-            _id: user._id,
-            profile_picture: user.profile_picture,
-            username: user.username
-        });
-
-        res.status(200).json({ message: "user deleted" });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
     }
-}
 
-export async function joinRoom(req: AuthRequest, res: Response) {
-    try {
-        const { room_code } = req.body;
-        const userId = req.user?.user_id;
-
-        const updated = await User.findOneAndUpdate({ _id: userId }, {
-            $addToSet: { room_id: new Types.ObjectId(room_code) },
-        });
-
-        io.to(`room-member:${room_code}`)
-        .to(`available-room:${userId}`)
-        .emit("user:join-room-successfully", {
-            _id: updated?._id,
-            username: updated?.username
-        });
-
-        res.status(200).json({ message: "you left the room" });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
+    private requireParam(req: Request, name: string) {
+        const raw = req.params[name];
+        const value = Array.isArray(raw) ? raw[0] : raw;
+        if (!value || !value.trim()) throw new ChitChatApiError(400, `invalid ${name}`);
+        return value;
     }
-}
 
-export async function showAllUsers(req: AuthRequest, res: Response) {
-    try {
+    private requireUser(req: Request) {
+        const currentUser = req.user;
+        if (!currentUser) throw new ChitChatApiError(401, "you are unauthorized");
+        return currentUser;
+    }
+    
+    async showAllUsers(req: Request, res: Response) {
         const searched = req.query.searched as string | undefined;
-        const page = parseInt(req.query.page as string) || 1;
-        const limit = parseInt(req.query.limit as string) || 14;
-        const skip = (page - 1) * limit;
+        const page = parseInt(req.query.page as string);
+        const limit = parseInt(req.query.limit as string);
 
-        const userId = req.user?.user_id;
-        let users;
-
-        if (searched === undefined) {
-            users = await User.find({ _id: { $ne: userId } }).limit(limit).skip(skip).sort({ username: 1 });
-            
-            res.status(200).json(users);
-        } else {
-            users = await User
-            .find({ _id: { $ne: userId }, username: { $regex: new RegExp(searched, 'i') } })
-            .limit(limit)
-            .skip(skip)
-            .sort({ username: 1 });
-
-            res.status(200).json(users);
-        }
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
-    }
-}
-
-export async function showCurrentUser(req: AuthRequest, res: Response) {
-    try {
-        const user = await User.findOne({ _id: req.user?.user_id });
-        if (!user) return res.status(404).json({ message: "user not found" });
-        res.status(200).json({
-            address: user.address,
-            created_at: user.created_at,
-            email: user.email,
-            gender: user.gender,
-            profile_picture: user.profile_picture,
-            user_id: user._id,
-            username: user.username
+        const users = await userService.showAllUsers({
+            id: this.requireUser(req).id,
+            limit: limit,
+            page: page
         });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
+
+        res.status(200).json({ 
+            data: users,
+            message: "users data has been retrieved successfully",
+            success: true
+        });
     }
-}
-
-export async function showReceiverProfile(req: Request, res: Response) {
-    try {
-        const receiverIdParams = req.params.receiver_id;
-        const receiverId = Array.isArray(receiverIdParams) ? receiverIdParams[0] : receiverIdParams;
-
-        const receiver = await User.findOne({ _id: receiverId });
-        if (!receiver) return res.status(404).json({ message: "user not found" });
+    
+    async showCurrentUser(req: Request, res: Response) {
+        const user = await userService.showUserDetail(this.requireUser(req).id);
 
         res.status(200).json({
-            _id: receiver._id,
-            address: receiver.address,
-            created_at: receiver.created_at,
-            gender: receiver.gender,
-            profile_picture: receiver.profile_picture,
-            username: receiver.username
+            data: user,
+            message: "user data has been retrieved successfully",
+            success: true
         });
-    } catch (error) {
-        res.status(500).json({ message: "something went wrong" });
+    }
+    
+    async showOtherUser(req: Request, res: Response) {
+        const user = await userService.showUserDetail(this.requireParam(req, "other_user_id"));
+
+        res.status(200).json({
+            data: user,
+            message: "other user data has been retrieved successfully",
+            success: true
+        });
     }
 }
+
+const userController = new UserController();
+
+export default userController;

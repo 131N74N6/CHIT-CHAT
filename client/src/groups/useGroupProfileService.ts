@@ -1,12 +1,12 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMessageStore } from "../alert/useMessageStore";
 import { useNavigate } from "react-router-dom";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { useGroupProfileStore } from "./useGroupProfileStore";
 import { useRef } from "react";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import { apiRequest, apiUpload } from "../api";
-import type { IGroupProfileDetail, IGroups } from "./model";
+import type { IGroupProfileDetail, IGroups } from "./group_model";
 import useGroupProfileWebSocket from "./useGroupProfileWebSocket";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
 

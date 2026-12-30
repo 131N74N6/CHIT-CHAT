@@ -1,5 +1,5 @@
 import GroupData from "./GroupData";
-import type { IGroupProfileList } from "./model";
+import type { IGroupProfileList } from "./group_model";
 
 export default function GroupList(props: IGroupProfileList) {
     if (props.groups.length === 0) {

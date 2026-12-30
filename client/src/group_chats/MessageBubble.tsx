@@ -4,8 +4,8 @@ import cn from "../cn";
 import { useGroupChatStore } from "./useGroupChatStore";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
+import { useUserStore } from "../users/useUserStore";
 import { useNavigate } from "react-router-dom";
 
 export default function MessageBubble(props: IGroupMessageData) {

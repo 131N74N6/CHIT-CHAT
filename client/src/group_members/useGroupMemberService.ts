@@ -1,14 +1,14 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMessageStore } from "../alert/useMessageStore";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { apiRequest } from "../api";
-import type { Users } from "../user_profiles/model";
+import type { Users } from "../users/user_model";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import useGroupMemberWebSocket from "./useGroupMemberWebSocket";
 import { useGroupMemberStore } from "./useGroupMemberStore";
 import useDebounce from "./useDebounce";
 import { useNavigate } from "react-router-dom";
-import { useGroupProfileStore } from "../group_profiles/useGroupProfileStore";
+import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 
 export default function useGroupMemberService() {
     const navigate = useNavigate();

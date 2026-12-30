@@ -1,7 +1,7 @@
 import cn from "../cn";
 import Loading from "../loading/Loading";
 import UserData from "./UserData";
-import type { UserList } from "./model";
+import type { UserList } from "./user_model";
 import { useUserStore } from "./useUserStore";
 
 export default function UserList(props: UserList) {

@@ -1,5 +1,5 @@
 import type { FetchNextPageOptions, InfiniteData, InfiniteQueryObserverResult, UseMutationResult } from "@tanstack/react-query";
-import type { Users } from "../user_profiles/model";
+import type { Users } from "../users/user_model";
 
 export interface IGroupMemberState {
     searchedGroupMember: string;

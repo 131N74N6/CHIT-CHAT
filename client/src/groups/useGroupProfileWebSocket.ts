@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useMessageStore } from "../alert/useMessageStore";
 import { useGroupChatStore } from "../group_chats/useGroupChatStore";
 import { apiRequest } from "../api";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 
 function buildWsUrl(backend_url: string, group_id: string, token: string) {
     const wsProtocol = backend_url.startsWith("https") ? "wss:" : "ws:";

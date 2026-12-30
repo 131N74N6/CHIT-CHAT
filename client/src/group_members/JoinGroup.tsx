@@ -4,7 +4,7 @@ import { useMessageStore } from "../alert/useMessageStore";
 import { useEffect } from "react";
 import Alert from "../alert/Alert";
 import useGroupMemberService from "./useGroupMemberService";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 
 export default function JoinGroup() {
     const message = useMessageStore((state) => state.message);

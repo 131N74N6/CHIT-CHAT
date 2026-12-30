@@ -1,15 +1,17 @@
 import { Router } from "express";
-import { isRoomOwner, kickMember, leftRoom, showRoomMember } from "./group-member.controller";
-import { verifyToken } from "../auths/auth.middleware";
+import groupMemberController from "./group-member.controller";
+import { authMiddleware } from "../auths/auth.middleware";
 
-const roomMembersRouters = Router();
+const groupMemberRouters = Router();
 
-roomMembersRouters.get("/is-room-owner/:room_id", verifyToken, isRoomOwner);
+groupMemberRouters.delete("/kick", authMiddleware, groupMemberController.kickMember);
 
-roomMembersRouters.get("/show-all/:room_id", verifyToken, showRoomMember);
+groupMemberRouters.delete("/left", authMiddleware, groupMemberController.leftGroup);
 
-roomMembersRouters.put("/kick/:user_id", verifyToken, kickMember);
+groupMemberRouters.get("/is-owner", authMiddleware, groupMemberController.isGroupOwner);
 
-roomMembersRouters.put("/left-room/:room_id", verifyToken, leftRoom);
+groupMemberRouters.get("/:group_id", authMiddleware, groupMemberController.showAllMembers);
 
-export default roomMembersRouters;
+groupMemberRouters.post("/", authMiddleware, groupMemberController.joinGroup);
+
+export default groupMemberRouters;

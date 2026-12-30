@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useGroupChatStore } from "./useGroupChatStore";
 import { useMessageStore } from "../alert/useMessageStore";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 import { apiRequest } from "../api";
 
 function buildWsUrl(backend_url: string, group_id: string, token: string) {

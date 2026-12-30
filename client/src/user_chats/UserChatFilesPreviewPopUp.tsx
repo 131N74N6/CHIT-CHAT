@@ -3,7 +3,7 @@ import FileViewer from "./FileViewer";
 import cn from "../cn";
 import { useUserChatStore } from "./useUserChatStore";
 import type { IUserChatFilesPreviewPopUp } from "./user-chat_model";
-import { useUserStore } from "../user_profiles/useUserStore";
+import { useUserStore } from "../users/useUserStore";
 
 export default function UserChatFilesPreviewPopUp(props: IUserChatFilesPreviewPopUp) {
     const text = useUserChatStore((state) => state.message);

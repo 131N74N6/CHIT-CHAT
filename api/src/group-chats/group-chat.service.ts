@@ -76,8 +76,7 @@ class GroupChatService {
             chatsToDeletePermanently: props.chats.filter((chat) => {
                 return this.hiddenCount({ 
                     chat: chat, 
-                    memberIds: 
-                    props.memberIds, 
+                    memberIds: props.memberIds, 
                     senderId: props.senderId 
                 }) >= total;
             }),
@@ -101,8 +100,7 @@ class GroupChatService {
         const stillVisible = (chat: TGroupChat["schema"]["data"]) => {
             return this.hiddenCount({ 
                 chat: chat, 
-                memberIds: 
-                props.memberIds, 
+                memberIds: props.memberIds, 
                 senderId: props.senderId 
             }) < total
         };
@@ -160,16 +158,19 @@ class GroupChatService {
         if (props.chats.length === 0) return;
 
         const ids = props.chats.map((chat) => chat.id);
-        const chosenFiles = props.chats.flatMap((chat) => chat.files || []);
+        const groupMessagesFiles = props.chats.flatMap((chat) => chat.files ?? []);
 
-        if (chosenFiles.length > 0) {
-            const removeFromCloudinary = chosenFiles.map((chosenFile) => {
-                return v2.uploader.destroy(chosenFile.public_id, { 
-                    resource_type: chosenFile.resource_type 
-                });
-            });
-            
-            props.operations.push(...removeFromCloudinary);
+        for (const groupMessagesFile of groupMessagesFiles) {
+            props.operations.push(
+                v2.uploader
+                .destroy(groupMessagesFile.public_id, { 
+                    resource_type: groupMessagesFile.resource_type 
+                })
+                .catch(() => {
+                    const filename = groupMessagesFile.file_name;
+                    throw new ChitChatApiError(502, `failed to delete media ${filename} from storage`);
+                })
+            );
         }
 
         props.operations.push(props.deleteFn(ids));
@@ -194,12 +195,10 @@ class GroupChatService {
     async sendMessage(props: TGroupChat["schema"]["sendRaw"]) {
         const files = props.files ?? [];
         const uploaded: CloudinaryUploadResult[] = [];
-        let filesTotal: number = 0;
         
         try {
             await Promise.all(files.map(async (file) => {
                 let selectedFile: CloudinaryUploadResult;
-                filesTotal = files.length;
 
                 try {
                     selectedFile = await uploadToCloudinary({
@@ -222,7 +221,6 @@ class GroupChatService {
 
         await groupChatRepository.sendMessages({
             files: uploaded,
-            files_total: filesTotal,
             group_id: props.group_id,
             sender_id: props.sender_id,
             message: props.message
@@ -233,8 +231,18 @@ class GroupChatService {
         return await groupChatRepository.showAllMessages(props);
     }
 
-    async showUploadedFilesByMessageId(id: string) {
-        return await groupChatRepository.showUploadedFilesByMessageId(id);
+    async showUploadedFilesByMessageId(id: string, user_id: string) {
+        const message = await groupChatRepository.findOneMessageById(id);
+        await this.requireMembership(message.group_id, user_id.trim());
+
+        if ((message.hidden_for ?? []).includes(user_id)) {
+            throw new ChitChatApiError(404, "group message not found");
+        }
+
+        const files = message.files ?? [];
+        if (files.length === 0) throw new ChitChatApiError(404, "group message not found");
+
+        return files;
     }
 }
 

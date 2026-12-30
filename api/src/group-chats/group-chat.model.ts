@@ -49,7 +49,7 @@ export const groupChatSchema = z.object({
     }),
 
     sendResult: z.object({
-        files: z.array(
+        files: z.optional(z.array(
             z.object({
                 file_name: z.string({ error: "invalid file name" }),
                 file_type: z.string({ error: "invalid file type" }),
@@ -57,10 +57,7 @@ export const groupChatSchema = z.object({
                 resource_type: z.string({ error: "unable to get file" }),
                 url: z.string({ error: "failed to access file" })
             })
-        ),
-        
-        files_total: z.number({ error: "file total is required" })
-        .max(10, "maximum file total is 10"),
+        )),
 
         group_id: z.string({ error: "invalid group", }),
         message: z.string({ error: "invalid message" }),
