@@ -43,7 +43,7 @@ export default function Navbar(props?: INavbar) {
                                 "flex gap-1.5 cursor-pointer disabled:cursor-not-allowed text-gray-900 p-1.5",
                                 "font-medium text-left bg-white hover:bg-blue-200 transition-colors"
                             )}
-                            disabled={props?.isProcessing}
+                            disabled={props?.isProcessing || signOutMt.isPending}
                             key={asideItem.path}
                             onClick={() => navigate({ to: asideItem.path })}
                             type="button"
@@ -58,7 +58,7 @@ export default function Navbar(props?: INavbar) {
                         "flex gap-1.5 cursor-pointer disabled:cursor-not-allowed text-gray-900 p-1.5",
                         "font-medium text-left bg-white hover:bg-blue-200 transition-colors"
                     )}
-                    disabled={props?.isProcessing}
+                    disabled={props?.isProcessing || signOutMt.isPending}
                     onClick={() => signOutMt.mutate()}
                     type="button"
                 >
@@ -69,7 +69,7 @@ export default function Navbar(props?: INavbar) {
             <nav className="md:hidden flex p-2.5 inset-shadow-sm inset-shadow-gray-400 border border-gray-400">
                 <button
                     className="disabled:cursor-not-allowed cursor-pointer text-gray-400 font-medium"
-                    disabled={props?.isProcessing}
+                    disabled={props?.isProcessing || signOutMt.isPending}
                     onClick={navbarToggle}
                     type="button"
                 >
@@ -95,7 +95,7 @@ export default function Navbar(props?: INavbar) {
                                 "flex gap-1.5 cursor-pointer disabled:cursor-not-allowed text-gray-900 p-1.5",
                                 "font-medium text-left bg-white hover:bg-blue-200 transition-colors"
                             )}
-                            disabled={props?.isProcessing}
+                            disabled={props?.isProcessing || signOutMt.isPending}
                             key={asideItem.path}
                             onClick={() => {
                                 navigate({ to: asideItem.path });
@@ -113,7 +113,7 @@ export default function Navbar(props?: INavbar) {
                         "flex gap-1.5 cursor-pointer disabled:cursor-not-allowed text-gray-900 p-1.5",
                         "font-medium text-left bg-white hover:bg-blue-200 transition-colors"
                     )}
-                    disabled={props?.isProcessing}
+                    disabled={props?.isProcessing || signOutMt.isPending}
                     onClick={() => signOutMt.mutate()}
                     type="button"
                 >
