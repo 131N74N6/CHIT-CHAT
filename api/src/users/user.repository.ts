@@ -43,6 +43,7 @@ class UserRepository {
                 image_public_id: props.image_public_id?.trim(),
                 image_resource_type: props.image_resource_type?.trim(),
                 name: props.name.trim(),
+                name_lower: props.name.trim().toLowerCase(),
                 updatedAt: new Date()
             }))
         ]);
@@ -145,7 +146,7 @@ class UserRepository {
 
         return groupChat.docs
         .map((doc) => firebaseHelpers.toDoc<TGroupChat["schema"]["data"]>(doc))
-        .map((doc) => { return { files: doc.files ?? [] } });
+        .map((doc) => ({ files: doc.files ?? [] }));
     }
 
     async findUserMessagesFiles(id: string) {
@@ -158,7 +159,7 @@ class UserRepository {
 
         return userChat.docs
         .map((doc) => firebaseHelpers.toDoc<TUserChat["schema"]["data"]>(doc))
-        .map((doc) => { return { files: doc.files ?? [] } });
+        .map((doc) => ({ files: doc.files ?? [] }));
     }
 
     async showAllUsers(props: TUser["filtered"]) {
@@ -166,22 +167,28 @@ class UserRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        const users = await firebaseCollections.users
-        .where("id", "not-in", [props.id.trim()])
+        let query: FirebaseFirestore.Query = firebaseCollections.users
+        .where("id", "not-in", [props.id.trim()]);
+
+        if (props.name && props.name.trim() !== "") {
+            query = query
+            .where("name_lower", ">=", props.name.trim())
+            .where("name_lower", "<=", props.name.trim() + "\uf8ff")
+        }
+
+        const users = await query
         .limit(limit)
         .offset(skip)
         .get();
 
         return users.docs
         .map((doc) => firebaseHelpers.toDoc<TUserData>(doc))
-        .map((doc) => {
-            return {
-                id: doc.id,
-                image: doc.image,
-                image_public_id: doc.image_public_id,
-                name: doc.name
-            }
-        });
+        .map((doc) => ({
+            id: doc.id,
+            image: doc.image,
+            image_public_id: doc.image_public_id,
+            name: doc.name
+        }));
     }
 
     async showUserDetail(id: string) {

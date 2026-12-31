@@ -1,6 +1,6 @@
 import { Camera, X } from "lucide-react";
 import Navbar from "../navbar/Navbar";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import { useMessageStore } from "../alert/useMessageStore";
 import { useEffect } from "react";
 import Alert from "../alert/Alert";

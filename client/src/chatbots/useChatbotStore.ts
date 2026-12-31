@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ChatbotState } from "./model";
+import type { ChatbotState } from "./chatbot_model";
 
 export const useChatbotStore = create<ChatbotState>((set) => ({
     answer: "",

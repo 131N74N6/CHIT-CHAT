@@ -1,28 +1,15 @@
 import { Request, Response } from "express";
-import { ChitChatApiError } from "../errors/error.service";
+import { requireParam, requireUser } from "../auths/auth.middleware";
 import groupChatService from "./group-chat.service";
 import { groupChatSchema } from "./group-chat.model";
 
 class GroupChatController {
-    private requireUser = (req: Request) => {
-        const currentUser = req.user;
-        if (!currentUser) throw new ChitChatApiError(401, "unauthorized, please sign in first");
-        return currentUser;
-    }
-
-    private requireParam = (req: Request, name: string): string => {
-        const raw = req.params[name];
-        const value = Array.isArray(raw) ? raw[0] : raw;
-        if (!value || !value.trim()) throw new ChitChatApiError(400, `invalid ${name}`);
-        return value;
-    }
-    
     async changeChosenMessage(req: Request, res: Response) {
         await groupChatService.changeChosenMessage(groupChatSchema.shape.changeResult.parse({
             id: req.body.id,
             group_id: req.body.group_id,
             message: req.body.message,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }))
     
         res.status(200).json({ 
@@ -38,7 +25,7 @@ class GroupChatController {
 
         await groupChatService.clearAllMessages(chosen.parse({
             group_id: req.body.group_id,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -55,7 +42,7 @@ class GroupChatController {
         await groupChatService.clearChosenMessages(chosen.parse({
             group_id: req.body.group_id,
             message_ids: req.body.message_ids,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -71,7 +58,7 @@ class GroupChatController {
 
         await groupChatService.deleteAllMessages(chosen.parse({
             group_id: req.body.group_id,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -88,7 +75,7 @@ class GroupChatController {
         await groupChatService.deleteChosenMessages(chosen.parse({
             group_id: req.body.group_id,
             message_ids: req.body.message_ids,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -102,7 +89,7 @@ class GroupChatController {
             files: req.file,
             group_id: req.body.group_id,
             message: req.body.message,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -120,10 +107,10 @@ class GroupChatController {
         const page = parseInt(req.query.page as string);
 
         const groupChats = await groupChatService.showAllMessages(chosen.parse({
-            group_id: this.requireParam(req, "group_id"),
+            group_id: requireParam(req, "group_id"),
             limit: limit,
             page: page,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -134,8 +121,8 @@ class GroupChatController {
     }
     
     async showAllMediaInClickedChat(req: Request, res: Response) {
-        const chatId = this.requireParam(req, "chat_id");
-        const currentUser = this.requireUser(req);
+        const chatId = requireParam(req, "chat_id");
+        const currentUser = requireUser(req);
 
         const media = await groupChatService.showUploadedFilesByMessageId(chatId, currentUser.id);
         res.status(200).json({ 

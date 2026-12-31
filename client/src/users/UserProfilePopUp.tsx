@@ -1,6 +1,6 @@
-import useUserProfileService from "./useUserProfileService";
+import useUserProfileService from "./useUserService";
 import Loading from "../loading/Loading";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import { MessageCircle, X } from "lucide-react";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { useUserStore } from "./useUserStore";

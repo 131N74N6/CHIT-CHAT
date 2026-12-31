@@ -1,10 +1,10 @@
 import { ArrowLeft } from "lucide-react";
 import Loading from "../loading/Loading";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
-import UserList from "../users/UserList";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
 import { useGroupMemberStore } from "./useGroupMemberStore";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
-import type { IGroupMemberPopUp } from "./model";
+import type { IGroupMemberPopUp } from "./group-member_model";
+import GroupMemberList from "./GroupMemberList";
 
 export default function GroupMemberPopUp(props: IGroupMemberPopUp) {
     const setShowGroupChatPopUp = useGroupChatStore((state) => state.setShowGroupChatPopUp);
@@ -19,7 +19,7 @@ export default function GroupMemberPopUp(props: IGroupMemberPopUp) {
 
     const setShowProfile = useGroupProfileStore((state) => state.setShowProfile);
 
-    const seeProfileGroup = () => {
+    function seeProfileGroup() {
         setShowGroupChatPopUp(false);
         setShowMemberPopUp(false);
         setShowProfile(true);
@@ -46,28 +46,25 @@ export default function GroupMemberPopUp(props: IGroupMemberPopUp) {
                     value={searchedGroupMember}
                 />
             </header>
-            {props.groupMembers.isLoading ? (
+            {props.isLoading ? (
                 <div className="flex justify-center items-center h-full">
                     <Loading/>
                 </div>
-            ) : props.groupMembers.error ? (
+            ) : props.error ? (
                 <div className="flex justify-center items-center h-full">
                     <div className="text-center font-medium text-4xl text-gray-800">
-                        {props.groupMembers.error.message}
+                        {props.error.message}
                     </div>
                 </div>
             ) : (
-                <UserList
-                    fetchNextUser={props.groupMembers.fetchNextPage}
-                    hasNextPage={props.groupMembers.hasNextPage}
-                    place={{ 
-                        name: "group-member", 
-                        groupOwnerId: props.groupMembers.groupOwnerId, 
-                        kickMemberMt: props.groupMembers.kickMemberMt 
-                    }}
-                    isFetchingNextPage={props.groupMembers.isFetchingNextPage}
+                <GroupMemberList
+                    fetchNextPage={props.fetchNextPage}
+                    hasNextPage={props.hasNextPage}
+                    kickMemberMt={props.kickMemberMt}
+                    isOwnData={props.isOwnData}
+                    isFetchingNextPage={props.isFetchingNextPage}
                     isProcessing={props.isProcessing}
-                    users={props.groupMembers.data}
+                    members={props.data}
                 />
             )}
         </section>

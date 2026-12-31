@@ -7,8 +7,6 @@ const groupRouters = Router();
 
 groupRouters.delete("/", authMiddleware, groupController.deleteGroup);
 
-groupRouters.delete("/rm-pict", authMiddleware, groupController.deleteGroupProfilePicture);
-
 groupRouters.get("/", authMiddleware, groupController.showAllJoinedGroups);
 
 groupRouters.get("/:group_id", authMiddleware, groupController.showGroupDetail);
@@ -16,5 +14,7 @@ groupRouters.get("/:group_id", authMiddleware, groupController.showGroupDetail);
 groupRouters.post("/", authMiddleware, groupMiddleware.filePremission, groupController.createGroup);
 
 groupRouters.put("/", authMiddleware, groupMiddleware.filePremission, groupController.changeGroup);
+
+groupRouters.put("/rm-pict", authMiddleware, groupController.deleteGroupProfilePicture);
 
 export default groupRouters;

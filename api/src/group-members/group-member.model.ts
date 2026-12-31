@@ -21,7 +21,7 @@ export const groupMemberSchema = z.object({
         .min(1, "group is required"),
 
         limit: z.number({ error: "invalid group member data limit" })
-        .min(32, "minimum group member data limit is 32")
+        .min(18, "minimum group member data limit is 18")
         .max(36, "maximum group member data limit is 36"),
 
         page: z.number({ error: "invalid group member data page" })

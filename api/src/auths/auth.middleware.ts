@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { fromNodeHeaders } from "better-auth/node";
 import authService from "./auth.service";
+import { ChitChatApiError } from "../errors/error.service";
 
 declare global {
     namespace Express {
@@ -34,4 +35,17 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
             message: "Failed to verify login session",
         });
     }
-};
+}
+
+export function requireParam(req: Request, name: string) {
+    const raw = req.params[name];
+    const value = Array.isArray(raw) ? raw[0] : raw;
+    if (!value || !value.trim()) throw new ChitChatApiError(400, `invalid ${name}`);
+    return value;
+}
+
+export function requireUser(req: Request) {
+    const user = req.user;
+    if (!user) throw new ChitChatApiError(401, "you are unauthorized");
+    return user;
+}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useUserStore } from "../users/useUserStore";
 import MessageBubble from "./MessageBubble";
-import type { IGroupMessageList } from "./model";
+import type { IGroupMessageList } from "./group-chat_model";
+import cn from "../cores/cn_core";
 
 export default function MessageList(props: IGroupMessageList) {
     const scrollContainerRef = useRef<HTMLDivElement >(null);
@@ -75,7 +76,11 @@ export default function MessageList(props: IGroupMessageList) {
             {props.hasNextPage ? (
                 <section className="flex justify-center">
                     <button
-                        className="cursor-pointer disabled:cursor-not-allowed bg-olive-800 text-white font-medium text-sm p-2 w-40 rounded-md hover:bg-olive-600 transition-colors"
+                        className={cn(
+                            "disabled:cursor-not-allowed hover:bg-olive-600 transition-colors",
+                            "cursor-pointer bg-olive-800 text-white", 
+                            "font-medium text-sm p-2 w-40 rounded-md"
+                        )}
                         disabled={props.isProcessing}
                         onClick={() => props.fetchNextPage()}
                         type="button"
@@ -97,7 +102,7 @@ export default function MessageList(props: IGroupMessageList) {
                     return (
                         <MessageBubble 
                             chat={chat} 
-                            key={chat._id}
+                            key={chat.id}
                             isProcessing={props.isProcessing} 
                             own={currentUserId === chat.sender_id}
                         />

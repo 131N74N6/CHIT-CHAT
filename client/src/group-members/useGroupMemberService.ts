@@ -1,14 +1,14 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMessageStore } from "../alert/useMessageStore";
 import { useUserStore } from "../users/useUserStore";
-import { apiRequest } from "../api";
-import type { Users } from "../users/user_model";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
+import { apiRequest } from "../cores/api_core";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
 import useGroupMemberWebSocket from "./useGroupMemberWebSocket";
 import { useGroupMemberStore } from "./useGroupMemberStore";
-import useDebounce from "./useDebounce";
-import { useNavigate } from "react-router-dom";
+import useDebounce from "../cores/useDebounce";
+import { useNavigate } from "@tanstack/react-router";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
+import type { GroupMember } from "./group-member_model";
 
 export default function useGroupMemberService() {
     const navigate = useNavigate();
@@ -30,13 +30,24 @@ export default function useGroupMemberService() {
     const setMessage = useMessageStore((state) => state.setMessage);
     
     const roomCode = useUserStore((state) => state.roomCode);
+    const currentUserId = useUserStore((state) => state.currentUserId);
     const setRoomCode = useUserStore((state) => state.setRoomCode);
 
     useGroupMemberWebSocket();
 
+    const isGroupOwner = useQuery({
+        enabled: !!currentUserId && !!groupId,
+        queryFn: async () => {
+            const endpoint = `/api/v1/group-members/is-owner/${groupId}`;
+            const request = await apiRequest<boolean>(endpoint, { method: "GET" });
+            return request.data ?? false;
+        },
+        queryKey: [`is-group-owner-${groupId}`]
+    });
+
     const joinGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/members`;
+            const endpoint = "/api/v1/group-members";
             const data = JSON.stringify({ group_id: roomCode.trim() });
             await apiRequest(endpoint, { body: data, method: "POST" });
         },
@@ -63,9 +74,9 @@ export default function useGroupMemberService() {
     });
 
     const kickMemberMt = useMutation({
-        mutationFn: async (userId: string) => {
-            const endpoint = `/api/v1/groups/members/kick`;
-            const data = JSON.stringify({ group_id: groupId, user_id: userId });
+        mutationFn: async (id: string) => {
+            const endpoint = "/api/v1/group-members/kick";
+            const data = JSON.stringify({ group_id: groupId.trim(), id: id.trim() });
             await apiRequest(endpoint, { body: data, method: "DELETE" });
         },
         onError: (error) => {
@@ -92,9 +103,9 @@ export default function useGroupMemberService() {
 
     const leftGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/members/left?group_id=${groupId}`;
-            const request = await apiRequest(endpoint, { method: "DELETE" });
-            return request.data;
+            const endpoint = "/api/v1/group-members/left";
+            const data = JSON.stringify({ group_id: groupId.trim() });
+            await apiRequest(endpoint, { body: data, method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -120,23 +131,23 @@ export default function useGroupMemberService() {
             setShowProfile(false);
             setShowGroupChatFilesPopUp(false);
             setShowGroupChatFilePreviewPopUp(false);
-            navigate("/rooms");
+            navigate({ to: "/groups" });
         }
     });
 
     const showGroupMembers = useInfiniteQuery({
-        enabled: !!groupId,
+        enabled: !!currentUserId && !!groupId,
         getNextPageParam: (lastPage, allPages) => {
-            if (lastPage.length < 16 ) return;
+            if (lastPage.length < 18) return;
             return allPages.length + 1;
         },
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
-            const endpoint = search ? 
-            `/api/v1/groups/members?group_id=${groupId}&name=${search.trim()}&page=${pageParam}&limit=${16}` : 
-            `/api/v1/groups/members?group_id=${groupId}&page=${pageParam}&limit=${16}`;
+            const endpoint = search && search !== "" ? 
+            `/api/v1/group-members/${groupId}&name=${search.trim()}&page=${pageParam}&limit=${18}` : 
+            `/api/v1/group-members/${groupId}&page=${pageParam}&limit=${18}`;
 
-            const request = await apiRequest<Users[]>(endpoint, { method: "GET" });
+            const request = await apiRequest<GroupMember[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },
         queryKey: search ? [`group-member-${groupId}-${search}`] : 
@@ -147,6 +158,7 @@ export default function useGroupMemberService() {
 
     return {
         isProcessing,
+        isGroupOwner,
         joinGroupMt,
         kickMemberMt,
         leftGroupMt,

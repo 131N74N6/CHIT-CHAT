@@ -1,4 +1,4 @@
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import Loading from "../loading/Loading";
 import UserData from "./UserData";
 import type { UserList } from "./user_model";
@@ -24,15 +24,15 @@ export default function UserList(props: UserList) {
                     return (
                         <UserData 
                             isProcessing={props.isProcessing}
-                            isOwnData={currentUserId === user._id}
-                            key={`user-${user._id}`}
+                            isOwnData={currentUserId === user.id}
+                            key={`user-${user.id}`}
                             place={props.place}
                             user={user} 
                         />
                     );
                 })}
             </div>
-            {props.users.length <= 14 ? null : (
+            {props.users.length <= 16 ? null : (
                 <div className="flex justify-center">
                     {props.isFetchingNextPage ? (
                         <Loading/>

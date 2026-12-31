@@ -1,5 +1,5 @@
 import type { FetchNextPageOptions, InfiniteData, InfiniteQueryObserverResult } from "@tanstack/react-query";
-import type { GroupMembersMarks } from "../group_members/model";
+import type { GroupMembersMarks } from "../group-members/group-member_model";
 
 export interface UserState {
     address: string;
@@ -45,18 +45,18 @@ export interface UserState {
 }
 
 export interface UserDetail {
-    _id: string;
+    id: string;
     address: string;
     createdAt: Date;
     description: string;
     gender: string;
-    image: string;
+    image: string | null | undefined;
     image_public_id: string;
     name: string;
 }
 
 export interface Users {
-    _id: string;
+    id: string;
     image: string;
     image_public_id: string;
     name: string;
@@ -85,13 +85,13 @@ export interface UsersMarks {
 }
 
 export interface IUserProfilePopUp {
-    _id: string;
+    id: string;
     address: string;
     description: string;
     error: Error | null;
     gender: string;
     isLoading: boolean;
-    image: string;
+    image: string | null | undefined;
     image_public_id: string
     name: string;
 }

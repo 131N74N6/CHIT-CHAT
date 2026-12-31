@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { IGroupMemberState } from "./model";
+import type { IGroupMemberState } from "./group-member_model";
 
 export const useGroupMemberStore = create<IGroupMemberState>((set) => ({
     searchedGroupMember: "",

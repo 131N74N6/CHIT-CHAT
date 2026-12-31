@@ -1,9 +1,9 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useGroupChatStore } from "./useGroupChatStore";
 import { useRef } from "react";
-import type { IGroupMessage, IGroupMessageFiles, IGroupFilePreview } from "./model";
+import type { IGroupMessage, IGroupMessageFiles, IGroupFilePreview } from "./group-chat_model";
 import { useMessageStore } from "../alert/useMessageStore";
-import { apiRequest, apiUpload } from "../api";
+import { apiRequest, apiUpload } from "../cores/api_core";
 import useGroupChatWebSocket from "./useGroupChatWebSocket";
 
 export default function useGroupChatService() {
@@ -34,7 +34,13 @@ export default function useGroupChatService() {
     const changeChosenMessageMt = useMutation({
         mutationFn: async (id: string) => {
             const endpoint = "/api/v1/groups-chats";
-            const data = JSON.stringify({ id: id.trim(), message: groupMessage.trim(), group_id: groupId });
+
+            const data = JSON.stringify({ 
+                id: id.trim(), 
+                message: groupMessage.trim(), 
+                group_id: groupId 
+            });
+
             await apiRequest(endpoint, { body: data, method: "PUT" });
         },
         onError: (error) => {
@@ -151,7 +157,7 @@ export default function useGroupChatService() {
     
     const sendChatToGroup = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups-chats`;
+            const endpoint = "/api/v1/groups-chats";
             const newMessage = new FormData();
             newMessage.append("group_id", groupId);
 
@@ -181,7 +187,7 @@ export default function useGroupChatService() {
     const showFilesThatSentToGroup = useQuery({
         enabled: !!groupMessageId && !!groupId && groupMessageId !== "",
         queryFn: async () => {
-            const endpoint = `/api/v1/groups-chats/files?_id=${groupMessageId}`;
+            const endpoint = `/api/v1/groups-chats/media/${groupMessageId}`;
             const request = await apiRequest<IGroupMessageFiles>(endpoint, { method: "GET" });
             return request.data;
         },
@@ -196,7 +202,7 @@ export default function useGroupChatService() {
         },
         initialPageParam: 1,
         queryFn: async ({pageParam = 1}: { pageParam?: number }) => {
-            const endpoint = `/api/v1/groups-chats?group_id=${groupId}&page=${pageParam}&limit=${52}`;
+            const endpoint = `/api/v1/groups-chats/${groupId}&page=${pageParam}&limit=${52}`;
             const request = await apiRequest<IGroupMessage[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },

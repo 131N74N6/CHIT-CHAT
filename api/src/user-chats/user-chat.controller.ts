@@ -1,27 +1,14 @@
 import { Request, Response } from "express";
 import userChatService from "./user-chat.service";
-import { ChitChatApiError } from "../errors/error.service";
+import { requireParam, requireUser } from "../auths/auth.middleware";
 import { userChatSchema } from "./user-chat.model";
 
 class UserChatController {
-    private requireUser = (req: Request) => {
-        const currentUser = req.user;
-        if (!currentUser) throw new ChitChatApiError(401, "unauthorized, please sign in first");
-        return currentUser;
-    }
-
-    private requireParam = (req: Request, name: string): string => {
-        const raw = req.params[name];
-        const value = Array.isArray(raw) ? raw[0] : raw;
-        if (!value || !value.trim()) throw new ChitChatApiError(400, `invalid ${name}`);
-        return value;
-    }
-
     async changeMessage(req: Request, res: Response) {
         await userChatService.changeMessage(userChatSchema.shape.changeResult.parse({
             id: req.body.id,
             receiver_id: req.body.receiver_id,
-            sender_id: this.requireUser(req).id,
+            sender_id: requireUser(req).id,
             message: req.body.message
         }));
 
@@ -38,7 +25,7 @@ class UserChatController {
 
         await userChatService.clearAllMessages(chosen.parse({
             receiver_id: req.body.receiver_id,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -55,7 +42,7 @@ class UserChatController {
         await userChatService.clearChosenMessages(chosen.parse({
             message_ids: req.body.message_ids,
             receiver_id: req.body.receiver_id,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -71,7 +58,7 @@ class UserChatController {
 
         await userChatService.deleteAllMessages(chosen.parse({
             receiver_id: req.body.receiver_id,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -88,7 +75,7 @@ class UserChatController {
         await userChatService.deleteChosenMessages(chosen.parse({
             message_ids: req.body.message_ids,
             receiver_id: req.body.receiver_id,
-            sender_id: this.requireUser(req).id
+            sender_id: requireUser(req).id
         }));
 
         res.status(200).json({ 
@@ -108,8 +95,8 @@ class UserChatController {
         const chats = await userChatService.getAllMessages(chosen.parse({ 
             page: page,
             limit: limit,
-            sender_id: this.requireUser(req).id, 
-            receiver_id: this.requireParam(req, "receiver_id")
+            sender_id: requireUser(req).id, 
+            receiver_id: requireParam(req, "receiver_id")
         }));
 
         res.status(200).json({ 
@@ -120,7 +107,7 @@ class UserChatController {
     }
 
     async getChosenMessageFiles(req: Request, res: Response) {
-        const media = await userChatService.getChosenMessageFiles(this.requireParam(req, "chat_id"));
+        const media = await userChatService.getChosenMessageFiles(requireParam(req, "chat_id"));
         res.status(200).json({ 
             data: media, 
             message: "user chat files retrieved successfully", 
@@ -131,7 +118,7 @@ class UserChatController {
     async sendMessage(req: Request, res: Response) {
         await userChatService.sendMessage(userChatSchema.shape.addRaw.parse({ 
             receiver_id: req.body.receiver_id, 
-            sender_id: this.requireUser(req).id, 
+            sender_id: requireUser(req).id, 
             files: req.file, 
             message: req.body.message 
         }));

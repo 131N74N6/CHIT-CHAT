@@ -1,26 +1,24 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-import { useGroupChatStore } from "./useGroupChatStore";
 import { useMessageStore } from "../alert/useMessageStore";
-import { useUserStore } from "../users/useUserStore";
-import { apiRequest } from "../api";
+import { useUserStore } from "./useUserStore";
+import { apiRequest } from "../cores/api_core";
 
-function buildWsUrl(backend_url: string, group_id: string, token: string) {
-    const wsProtocol = backend_url.startsWith("https") ? "wss:" : "ws:";
-    const host = backend_url.replace(/^https?:\/\//, "");
+function buildWsUrl(backendUrl: string, token: string) {
+    const wsProtocol = backendUrl.startsWith("https") ? "wss:" : "ws:";
+    const backendHost = backendUrl.replace(/^https?:\/\//, "");
     const encodedToken = encodeURIComponent(token);
-    const wsUrl = `${wsProtocol}//${host}/api/v1/groups/chats/ws/${group_id}?token=${encodedToken}`;
+    const wsUrl = `${wsProtocol}//${backendHost}/api/v1/users/ws?token=${encodedToken}`;
     return wsUrl;
 }
 
-export default function useGroupChatWebSocket() {
-    const queryClient = useQueryClient();
-    const wsRef = useRef<WebSocket | null>(null);
-    const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+export default function useUserWebSocket() {
     const isConncectingRef = useRef<boolean>(false);
+    const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const wsRef = useRef<WebSocket | null>(null);
 
+    const queryClient = useQueryClient();
     const setMessage = useMessageStore((state) => state.setMessage);
-    const groupId = useGroupChatStore((state) => state.groupId);
     const currentUserId = useUserStore((state) => state.currentUserId);
 
     const getSessionToken = useQuery({
@@ -38,24 +36,18 @@ export default function useGroupChatWebSocket() {
         let isMounted = true;
 
         function connect() {
-            if (
-                !groupId || groupId == "" || 
-                !getSessionToken.data || getSessionToken.isLoading || 
-                !isMounted
-            ) {
-                return;
-            }
-
+            if (!currentUserId || !isMounted || getSessionToken.isLoading || !getSessionToken.data) return;
+    
             const token = getSessionToken.data;
-
+    
             if (!token || typeof token !== "string") {
                 setMessage("Authentication failed");
                 return;
             }
-
+    
             isConncectingRef.current = true;
-            const wsUrl = buildWsUrl(`${import.meta.env.VITE_BASE_API_URL}`, groupId, token);
-
+            const wsUrl = buildWsUrl(`${import.meta.env.VITE_BASE_API_URL}`, token);
+    
             if (wsRef.current?.readyState === WebSocket.OPEN && wsRef.current.url === wsUrl) {
                 isConncectingRef.current = false;
                 return;
@@ -68,10 +60,10 @@ export default function useGroupChatWebSocket() {
                     wsRef.current = null;
                 }
             }
-
+    
             const ws = new WebSocket(wsUrl);
             wsRef.current = ws;
-
+    
             ws.onopen = () => {
                 if (!isMounted) return;
                 isConncectingRef.current = false;
@@ -79,34 +71,47 @@ export default function useGroupChatWebSocket() {
                 const heartbeat = setInterval(() => {
                     if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "ping" }));
                 }, 30000);
-
+                
                 (ws as any).heartbeatInterval = heartbeat;
             }
-
+    
             ws.onmessage = (event) => {
                 if (!isMounted) return;
 
                 const data = JSON.parse(event.data);
-
+    
                 if (data.type === "pong") return;
-
+    
                 if (data.type === "error") {
                     setMessage(data.message);
                     return;
                 }
-
+    
                 if (
-                    data.type === "group-message:changed" || 
-                    data.type === "group-message:deleted" ||
-                    data.type === "group-message:sent"
+                    data.type === "user-profile:changed" || 
+                    data.type === "user-profile:deleted" || 
+                    data.type === "user-profile:profile-picture-deleted"
                 ) {
-                    queryClient.invalidateQueries({ queryKey: [`group-chat-${groupId}`] });
+                    queryClient.invalidateQueries({
+                        predicate: (query) => {
+                            const key = query.queryKey[0];
+                            if (typeof key !== "string") return false;
+    
+                            return (
+                                key.startsWith("current-user") ||
+                                key.startsWith("all-users") ||
+                                key.startsWith("group-member-") ||
+                                key.startsWith("other-user-") ||
+                                key.startsWith("group-chat-")
+                            );
+                        }
+                    });
                 }
             }
-
+            
             ws.onclose = (event) => {
                 if (!isMounted) return;
-                if (!groupId || groupId === "") return;
+                if (!currentUserId) return;
 
                 isConncectingRef.current = false;
 
@@ -114,10 +119,10 @@ export default function useGroupChatWebSocket() {
                 if (event.code === 4001 || event.code === 4002) return;
 
                 reconnectTimeoutRef.current = setTimeout(() => {
-                    if (isMounted) connect();
+                    if (isMounted) connect(); 
                 }, 3000);
             }
-
+    
             ws.onerror = () => {
                 if (!isMounted) return;
             }
@@ -133,12 +138,12 @@ export default function useGroupChatWebSocket() {
                 clearTimeout(reconnectTimeoutRef.current);
                 reconnectTimeoutRef.current = null;
             }
-
+            
             if (wsRef.current) {
                 if ((wsRef.current as any).heartbeatInterval) {
                     clearInterval((wsRef.current as any).heartbeatInterval);
                 }
-
+                
                 if (wsRef.current.readyState === WebSocket.OPEN) {
                     wsRef.current.close(1000, "Unmounted");
                 }
@@ -146,7 +151,7 @@ export default function useGroupChatWebSocket() {
                 wsRef.current = null;
             }
         }
-    }, [getSessionToken.data, getSessionToken.isLoading, groupId, queryClient, setMessage]);
+    }, [currentUserId, getSessionToken.data, getSessionToken.isLoading, queryClient, setMessage]);
 
     return wsRef.current;
 }

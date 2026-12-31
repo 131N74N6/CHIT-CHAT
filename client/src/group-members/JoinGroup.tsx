@@ -1,4 +1,4 @@
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import Navbar from "../navbar/Navbar";
 import { useMessageStore } from "../alert/useMessageStore";
 import { useEffect } from "react";

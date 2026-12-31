@@ -1,4 +1,4 @@
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import type { iPopUpOptionForUser } from "./user-chat_model";
 import { useUserChatStore } from "./useUserChatStore";
 

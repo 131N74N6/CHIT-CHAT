@@ -1,10 +1,10 @@
 import { FilesIcon, MessageCircle, SendIcon, X } from "lucide-react";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import FileViewer from "../user_chats/FileViewer";
 import { useGroupChatStore } from "./useGroupChatStore";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
-import type { IGroupChatFilesPreviewPopUp } from "./model";
+import type { IGroupChatFilesPreviewPopUp } from "./group-chat_model";
 
 export default function GroupChatFilesPreviewPopUp(props: IGroupChatFilesPreviewPopUp) {
     const chosenFiles = useGroupChatStore((state) => state.chosenFiles);

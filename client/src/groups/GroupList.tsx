@@ -19,7 +19,7 @@ export default function GroupList(props: IGroupProfileList) {
                     return (
                         <GroupData 
                             isProcessing={props.isProcessing} 
-                            key={group._id}
+                            key={group.id}
                             group={group} 
                         />
                     );

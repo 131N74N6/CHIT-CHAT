@@ -3,8 +3,8 @@ import UserChatFileList from "../user_chats/UserChatFileList";
 import { useGroupChatStore } from "./useGroupChatStore";
 import Loading from "../loading/Loading";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import type { IGroupChatFilesPopUp } from "./model";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
+import type { IGroupChatFilesPopUp } from "./group-chat_model";
 
 export default function GroupChatFilesPopUp(props: IGroupChatFilesPopUp) {
     const setShowGroupChatPopUp = useGroupChatStore((state) => state.setShowGroupChatPopUp);

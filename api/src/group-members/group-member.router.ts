@@ -8,7 +8,7 @@ groupMemberRouters.delete("/kick", authMiddleware, groupMemberController.kickMem
 
 groupMemberRouters.delete("/left", authMiddleware, groupMemberController.leftGroup);
 
-groupMemberRouters.get("/is-owner", authMiddleware, groupMemberController.isGroupOwner);
+groupMemberRouters.get("/is-owner/:group_id", authMiddleware, groupMemberController.isGroupOwner);
 
 groupMemberRouters.get("/:group_id", authMiddleware, groupMemberController.showAllMembers);
 

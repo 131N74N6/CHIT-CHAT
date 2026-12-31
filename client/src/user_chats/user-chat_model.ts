@@ -115,7 +115,7 @@ export interface IUserChatPopUp {
     }
     userProfile: {
         error: Error | null;
-        image: string;
+        image: string | null | undefined;
         image_public_id: string;
         isLoading: boolean;
         name: string;

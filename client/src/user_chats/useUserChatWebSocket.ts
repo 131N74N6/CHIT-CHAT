@@ -3,7 +3,7 @@ import { useUserChatStore } from "./useUserChatStore";
 import { useUserStore } from "../users/useUserStore";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMessageStore } from "../alert/useMessageStore";
-import { apiRequest } from "../api";
+import { apiRequest } from "../cores/api_core";
 
 function buildWsUrl(backendUrl: string, receiverId: string, token: string) {
     const wsProtocol = backendUrl.startsWith("https") ? "wss:" : "ws:";

@@ -1,5 +1,5 @@
 import ChatbotBubble from "./MessageBubble";
-import type { IMessageBotList } from "./model";
+import type { IMessageBotList } from "./chatbot_model";
 import { useCallback, useEffect, useRef } from "react";
 
 export default function MessageList(props: IMessageBotList) {
@@ -92,7 +92,7 @@ export default function MessageList(props: IMessageBotList) {
             ) : null}
             <div className="flex flex-col gap-2">
                 {props.results.map(result => {
-                    return <ChatbotBubble key={result._id} results={result}/>
+                    return <ChatbotBubble key={result.id} results={result}/>
                 })}
             </div>
         </div>

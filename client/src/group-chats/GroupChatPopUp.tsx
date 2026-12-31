@@ -3,9 +3,10 @@ import { ArrowLeft, File, SendIcon, Settings2 } from "lucide-react";
 import { useGroupChatStore } from "./useGroupChatStore";
 import MessageList from "./MessageList";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import type { IGroupChatPopUp } from "./model";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
+import type { IGroupChatPopUp } from "./group-chat_model";
 import { useEffect } from "react";
+import cn from "../cores/cn_core";
 
 export default function GroupChatPopUp(props: IGroupChatPopUp) {
     const setOpenPopUpOption = useGroupChatStore((state) => state.setOpenPopUpOption);
@@ -36,20 +37,20 @@ export default function GroupChatPopUp(props: IGroupChatPopUp) {
             selectMode && 
             chosenMessageFromGroup && 
             chosenMessageIdsFromGroup.length === 1 &&
-            chosenMessageFromGroup.text !== "This message has been deleted"
+            chosenMessageFromGroup.message !== "This message has been deleted"
         ) {
-            setGroupMessage(chosenMessageFromGroup.text);
+            setGroupMessage(chosenMessageFromGroup.message);
         } else {
             setGroupMessage("");
         }
     }, [selectMode, chosenMessageIdsFromGroup, chosenMessageFromGroup, setGroupMessage]);
 
-    const sendMessageToGroup = (event: React.SubmitEvent<HTMLFormElement>) => {
+    function sendMessageToGroup(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         if (props.group_chat.isProcessing) return;
 
         if (selectMode && chosenMessageFromGroup) {
-            if (!groupMessage.trim() || groupMessage.trim() === chosenMessageFromGroup.text) {
+            if (!groupMessage.trim() || groupMessage.trim() === chosenMessageFromGroup.message) {
                 setChosenMessageFromGroup(null);
                 setGroupMessage("-");
                 setSelectMode(false);
@@ -57,14 +58,14 @@ export default function GroupChatPopUp(props: IGroupChatPopUp) {
                 return;
             }
 
-            props.group_chat.changeChosenMessageMt.mutate(chosenMessageFromGroup._id);
+            props.group_chat.changeChosenMessageMt.mutate(chosenMessageFromGroup.id);
             return;
         }
 
         props.group_chat.sendChatToGroup.mutate();
     }
 
-    const seeJoinedGroup = () => {
+    function seeJoinedGroup() {
         setShowGroupChatPopUp(false);
         setShowMemberPopUp(false);
         setShowProfile(false);
@@ -72,7 +73,7 @@ export default function GroupChatPopUp(props: IGroupChatPopUp) {
         setShowGroupChatFilePreviewPopUp(false);
     }
 
-    const seeProfileGroup = () => {
+    function seeProfileGroup() {
         setShowGroupChatPopUp(false);
         setShowMemberPopUp(false);
         setShowProfile(true);
@@ -80,7 +81,7 @@ export default function GroupChatPopUp(props: IGroupChatPopUp) {
         setShowGroupChatFilePreviewPopUp(false);
     }
 
-    const seeFilePreview = () => {
+    function seeFilePreview() {
         setShowGroupChatPopUp(false);
         setShowMemberPopUp(false);
         setShowProfile(false);
@@ -97,21 +98,23 @@ export default function GroupChatPopUp(props: IGroupChatPopUp) {
                     onClick={seeProfileGroup}
                     type="button"
                 >
-                    {props.group_profile.picture.public_id !== "-" ? (
+                    {props.group.group_profile_picture !== "-" ? (
                         <div className="w-8 h-8 rounded-full">
                             <img
                                 className="w-full h-full object-cover rounded-full"
-                                alt={`${props.group_profile.group_name}-picture`}
-                                src={props.group_profile.picture.url}
+                                alt={`${props.group.group_name}-picture`}
+                                src={props.group.group_profile_picture}
                             />
                         </div>
                     ) : (
                         <div className="bg-amber-400 flex justify-center items-center w-8 h-8 rounded-full">
-                            <p className="text-olive-800 font-medium">{props.group_profile?.group_name[0]}</p>
+                            <p className="text-olive-800 font-medium">
+                                {props.group ? props.group.group_name[0] : "-"}
+                            </p>
                         </div>
                     )}
                     <h3 className="text-white text-base text-left font-medium">
-                        {props.group_profile?.group_name}
+                        {props.group ? props.group.group_name : "-"}
                     </h3>
                 </button>
                 <section className="flex gap-2">
@@ -154,7 +157,11 @@ export default function GroupChatPopUp(props: IGroupChatPopUp) {
                     />
                 )}
                 <form 
-                    className="bg-white border overflow-y-auto border-gray-400 relative p-2 flex w-full h-[20%] items-center gap-2"
+                    className={cn(
+                        "overflow-y-auto relative flex",
+                        "bg-white border border-gray-400", 
+                        "p-2 w-full h-[20%] items-center gap-2"
+                    )}
                     onSubmit={sendMessageToGroup}
                 >
                     <textarea

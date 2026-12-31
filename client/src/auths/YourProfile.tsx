@@ -1,14 +1,14 @@
 import { useEffect } from "react";
-import useUserProfileService from "../users/useUserProfileService";
+import useUserProfileService from "../users/useUserService";
 import { useMessageStore } from "../alert/useMessageStore";
 import Loading from "../loading/Loading";
 import Navbar from "../navbar/Navbar";
 import { ArrowBigLeft, X } from "lucide-react";
 import Alert from "../alert/Alert";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import useAuthService from "./useAuthService";
 import { useUserStore } from "../users/useUserStore";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 
 export default function YourProfile() {
     const navigate = useNavigate();
@@ -51,9 +51,9 @@ export default function YourProfile() {
                 setAddress(owner.getCurrentUser.data.address || "-")
                 setDescription(owner.getCurrentUser.data.description || "-");
                 setGender(owner.getCurrentUser.data.gender || "-");
-                setUserName(owner.getCurrentUser.data.user_name || "-");
-                if (owner.getCurrentUser.data.profile_picture && owner.getCurrentUser.data.profile_picture.url && owner.getCurrentUser.data.profile_picture.url !== "-") {
-                    setOldProfilePicture(owner.getCurrentUser.data.profile_picture.url);
+                setUserName(owner.getCurrentUser.data.name || "-");
+                if (owner.getCurrentUser.data.image && owner.getCurrentUser.data.image !== "-") {
+                    setOldProfilePicture(owner.getCurrentUser.data.image);
                 }
             }
         } else {
@@ -110,7 +110,7 @@ export default function YourProfile() {
                                 disabled={owner.isProcessing || userProfile.isProcessing}
                                 onClick={() => {
                                     setEditMode(false);
-                                    navigate("/settings");
+                                    navigate({ to: "/settings" });
                                 }}
                                 type="button"
                             >
@@ -162,7 +162,7 @@ export default function YourProfile() {
                                             "w-full text-white h-full rounded-full cursor-pointer font-medium text-[1.2rem]"
                                         )}
                                     >
-                                        {owner.getCurrentUser.data?.user_name[0]}
+                                        {owner.getCurrentUser.data ? owner.getCurrentUser.data.name[0] : ""}
                                     </div>
                                 )}
                             </div>
@@ -233,15 +233,14 @@ export default function YourProfile() {
                         <div className="flex justify-center">
                             <div className="w-20 h-20 rounded-full">
                                 {owner.getCurrentUser.data && 
-                                owner.getCurrentUser.data.profile_picture.public_id && 
-                                owner.getCurrentUser.data.profile_picture.public_id !== "-" && 
-                                owner.getCurrentUser.data.profile_picture.url && 
-                                owner.getCurrentUser.data.profile_picture.url !== "-" ? (
+                                owner.getCurrentUser.data.image_public_id !== "-" && 
+                                owner.getCurrentUser.data.image && 
+                                owner.getCurrentUser.data.image !== "-" ? (
                                     <div className="w-full h-full rounded-full">
                                         <img
-                                            alt={owner.getCurrentUser.data.profile_picture.public_id}
+                                            alt={owner.getCurrentUser.data.image_public_id}
                                             className="w-full h-full object-cover rounded-full"
-                                            src={owner.getCurrentUser.data.profile_picture.url}
+                                            src={owner.getCurrentUser.data.image}
                                         />
                                     </div>
                                 ) : (
@@ -249,7 +248,7 @@ export default function YourProfile() {
                                         "bg-purple-400 text-white font-medium text-2xl text-[1.2rem]",
                                         "flex justify-center items-center w-full h-full rounded-full"
                                     )}>
-                                        {owner.getCurrentUser.data?.user_name[0]}
+                                        {owner.getCurrentUser.data ? owner.getCurrentUser.data.name[0] : ""}
                                     </div>
                                 )}
                             </div>
@@ -258,13 +257,13 @@ export default function YourProfile() {
                             <div className="flex flex-col gap-1.5">
                                 <div className="text-[1rem] font-medium text-gray-800">User ID</div>
                                 <div className="text-[1rem] font-medium text-gray-800">
-                                    {owner.getCurrentUser.data ? owner.getCurrentUser.data.user_id : "-"}
+                                    {owner.getCurrentUser.data ? owner.getCurrentUser.data.id : "-"}
                                 </div>
                             </div>
                             <div className="flex flex-col gap-1.5">
                                 <div className="text-[1rem] font-medium text-gray-800">Username</div>
                                 <div className="text-[1rem] font-medium text-gray-800">
-                                    {owner.getCurrentUser.data ? owner.getCurrentUser.data.user_name : "-"}
+                                    {owner.getCurrentUser.data ? owner.getCurrentUser.data.name : "-"}
                                 </div>
                             </div>
                             <div className="flex flex-col gap-1.5">

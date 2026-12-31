@@ -18,8 +18,8 @@ export interface ChatbotState {
 }
 
 export interface IMessageBot {
-    _id: string;
-    created_at: string;
+    id: string;
+    created_at: Date;
     role: string;
     answer?: string;
     question?: string;

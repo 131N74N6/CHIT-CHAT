@@ -1,4 +1,4 @@
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import type { AlertIntrf } from "./model";
 
 export default function Alert(props: AlertIntrf) {

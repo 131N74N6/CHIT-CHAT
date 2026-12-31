@@ -14,7 +14,7 @@ class UserMiddleware {
         },
         limits: { fileSize: this.maxFileSize, files: 1 },
         storage: multer.memoryStorage()
-    }).single("image");
+    }).single("file");
 }
 
 const userMiddleware = new UserMiddleware();

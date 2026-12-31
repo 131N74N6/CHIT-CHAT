@@ -1,6 +1,6 @@
 import { MessageCircle, FilesIcon, SendIcon, X } from "lucide-react";
 import FileViewer from "./FileViewer";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import { useUserChatStore } from "./useUserChatStore";
 import type { IUserChatFilesPreviewPopUp } from "./user-chat_model";
 import { useUserStore } from "../users/useUserStore";

@@ -1,10 +1,10 @@
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import DOMPurify from "dompurify";
 import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
-import type { IEachMessageBot } from "./model";
+import type { IEachMessageBot } from "./chatbot_model";
 import { useChatbotStore } from "./useChatbotStore";
 
 export default function MessageBubble(props: IEachMessageBot) {
@@ -13,15 +13,20 @@ export default function MessageBubble(props: IEachMessageBot) {
     const selectedChatBotIds = useChatbotStore((state) => state.selectedChatBotIds);
     const setSelectedChatBotIds = useChatbotStore((state) => state.setSelectedChatBotIds);
 
-    const isSelected = selectedChatBotIds.includes(props.results._id);
+    const isSelected = selectedChatBotIds.includes(props.results.id);
 
     const sanitizedAnswer = useMemo(() => {
         if (!props.results.answer) return;
         return DOMPurify.sanitize(props.results.answer, {
-            ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 'ol', 'ul', 'li', 'code', 'pre', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'del', 'sub', 'sup'],
+            ALLOWED_TAGS: [
+                'p', 'br', 'strong', 'em', 'u', 'ol', 'ul', 'li', 
+                'code', 'pre', 'blockquote', 'h1', 'h2', 'h3', 'h4', 
+                'h5', 'h6', 'hr', 'table', 'thead', 'tbody', 'tr', 
+                'th', 'td', 'del', 'sub', 'sup'
+            ],
             ALLOWED_ATTR: ['class', 'style']
         });
-    }, [props.results.answer, props.results._id]);
+    }, [props.results.answer, props.results.id]);
 
     return (
         <div
@@ -32,7 +37,7 @@ export default function MessageBubble(props: IEachMessageBot) {
                 selectMode ? "cursor-pointer hover:opacity-80" : "",
                 isSelected ? "ring-4 ring-orange-500 border-2 border-orange-600 bg-orange-50 text-gray-900" : ""
             )}
-            onClick={() => selectMode && setSelectedChatBotIds(props.results._id)}
+            onClick={() => selectMode && setSelectedChatBotIds(props.results.id)}
         >
             {props.results.role === "user/human" ? (
                 <div className="font-medium text-base">{props.results.question}</div>

@@ -2,7 +2,7 @@ import {
     AudioLines, Database, File, Download, FileChartColumn, 
     FileText, FileTypeCorner, FolderArchive, Paperclip, Sheet, Table 
 } from "lucide-react";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import type { IUserChatFile, IUserChatFiles } from "./user-chat_model";
 
 export default function UserChatFileList(props: IUserChatFiles) {

@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { useRef } from "react";
 import { useUserChatStore } from "./useUserChatStore";
 import { useMessageStore } from "../alert/useMessageStore";
-import { apiRequest, apiUpload } from "../api";
+import { apiRequest, apiUpload } from "../cores/api_core";
 import type { IFilePreview, IUserChat, IUserChatFiles } from "./user-chat_model";
 import useUserChatWebSocket from "./useUserChatWebSocket";
 

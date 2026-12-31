@@ -74,7 +74,8 @@ class AuthService {
                 image_public_id: { type: "string", required: true },
                 image_filename: { type: "string", required: true },
                 image_filetype: { type: "string", required: true },
-                image_resource_type: { type: "string", required: true }
+                image_resource_type: { type: "string", required: true },
+                name_lower: { type: "string", required: true }
             }
         }
     });

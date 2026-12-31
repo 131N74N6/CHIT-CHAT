@@ -1,6 +1,6 @@
 import type { IGroupProfileData } from "./group_model";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
 import { useGroupProfileStore } from "./useGroupProfileStore";
 
 export default function GroupData(props: IGroupProfileData) {
@@ -12,8 +12,8 @@ export default function GroupData(props: IGroupProfileData) {
     const setShowMemberPopUp = useGroupMemberStore((state) => state.setShowMemberPopUp);
     const setShowProfile = useGroupProfileStore((state) => state.setShowProfile);
 
-    const seeGroupChat = () => {
-        setGroupId(props.group._id);
+    function seeGroupChat() {
+        setGroupId(props.group.id);
         setShowGroupChatPopUp(true);
         setShowMemberPopUp(false);
         setShowProfile(false);
@@ -27,12 +27,12 @@ export default function GroupData(props: IGroupProfileData) {
             onClick={seeGroupChat}
         >
             <div className="w-10 h-10 rounded-full">
-                {props.group.group_profile.public_id && props.group.group_profile.public_id !== "-" ? (
+                {props.group.group_profile_picture !== "-" ? (
                     <div className="w-full h-full">
                         <img 
                             className="w-full h-full object-cover" 
-                            src={props.group.group_profile.url} 
-                            alt={props.group.group_profile.public_id}
+                            src={props.group.group_profile_picture} 
+                            alt={props.group.group_name}
                         />
                     </div>
                 ) : (

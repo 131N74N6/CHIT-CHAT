@@ -1,7 +1,7 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import useAuthServices from "../auths/useAuthService";
 import { Bot, Group, Handshake, Home, Menu, PlusCircle, Power, Settings, UserCircle2 } from "lucide-react";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import { useNavbarStore } from "./useNavbarStore";
 
 interface INavbar {
@@ -11,9 +11,9 @@ interface INavbar {
 const asideItems = [
     { label: "Home", path: "/home", icon: Home },
     { label: "Chatbot", path: "/chatbot", icon: Bot },
-    { label: "Groups", path: "/rooms", icon: Group },
-    { label: "Create Group", path: "/rooms/create", icon: PlusCircle },
-    { label: "Join Group", path: "/rooms/join", icon: Handshake },
+    { label: "Groups", path: "/groups", icon: Group },
+    { label: "Create Group", path: "/group/create", icon: PlusCircle },
+    { label: "Join Group", path: "/group/join", icon: Handshake },
     { label: "Your Profile", path: "/profile", icon: UserCircle2 },
     { label: "Settings", path: "/settings", icon: Settings },
 ];
@@ -45,7 +45,7 @@ export default function Navbar(props?: INavbar) {
                             )}
                             disabled={props?.isProcessing}
                             key={asideItem.path}
-                            onClick={() => navigate(asideItem.path)}
+                            onClick={() => navigate({ to: asideItem.path })}
                             type="button"
                         >
                             <Icon size={23}/>
@@ -98,7 +98,7 @@ export default function Navbar(props?: INavbar) {
                             disabled={props?.isProcessing}
                             key={asideItem.path}
                             onClick={() => {
-                                navigate(asideItem.path);
+                                navigate({ to: asideItem.path });
                                 navbarToggle();
                             }}
                             type="button"

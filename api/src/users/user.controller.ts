@@ -1,12 +1,13 @@
 import { Request, Response } from "express";
 import userService from "./user.service";
-import { ChitChatApiError } from "../errors/error.service";
 import { userSchema } from "./user.model";
+import { getAuth } from "firebase-admin/auth";
+import { requireParam, requireUser } from "../auths/auth.middleware";
 
 class UserController {
     async changeUser(req: Request, res: Response) {
         await userService.changeUser(userSchema.shape.changeRaw.parse({
-            id: this.requireUser(req).id,
+            id: requireUser(req).id,
             address: req.body.address,
             description: req.body.description,
             gender: req.body.gender,
@@ -21,7 +22,7 @@ class UserController {
     }
     
     async deleteOldProfilePicture(req: Request, res: Response) {
-        await userService.deleteUserProfilePicture(this.requireUser(req).id);
+        await userService.deleteUserProfilePicture(requireUser(req).id);
 
         res.status(200).json({ 
             message: "your profile picture has been deleted",
@@ -30,7 +31,7 @@ class UserController {
     }
     
     async deleteUser(req: Request, res: Response) {
-        await userService.deleteUser(this.requireUser(req).id);
+        await userService.deleteUser(requireUser(req).id);
 
         res.status(200).json({ 
             message: "user has been deleted successfully", 
@@ -38,27 +39,26 @@ class UserController {
         });
     }
 
-    private requireParam(req: Request, name: string) {
-        const raw = req.params[name];
-        const value = Array.isArray(raw) ? raw[0] : raw;
-        if (!value || !value.trim()) throw new ChitChatApiError(400, `invalid ${name}`);
-        return value;
-    }
+    async findSessionToken(req: Request, res: Response) {
+        const currentUserId = requireUser(req).id;
+        const sessionToken = await getAuth().createCustomToken(currentUserId);
 
-    private requireUser(req: Request) {
-        const currentUser = req.user;
-        if (!currentUser) throw new ChitChatApiError(401, "you are unauthorized");
-        return currentUser;
+        res.status(200).json({ 
+            data: sessionToken,
+            message: "user session has been retrieved successfully", 
+            success: true
+        });
     }
     
     async showAllUsers(req: Request, res: Response) {
-        const searched = req.query.searched as string | undefined;
+        const searched = req.query.name as string | undefined;
         const page = parseInt(req.query.page as string);
         const limit = parseInt(req.query.limit as string);
 
         const users = await userService.showAllUsers({
-            id: this.requireUser(req).id,
+            id: requireUser(req).id,
             limit: limit,
+            name: searched,
             page: page
         });
 
@@ -70,7 +70,7 @@ class UserController {
     }
     
     async showCurrentUser(req: Request, res: Response) {
-        const user = await userService.showUserDetail(this.requireUser(req).id);
+        const user = await userService.showUserDetail(requireUser(req).id);
 
         res.status(200).json({
             data: user,
@@ -80,7 +80,7 @@ class UserController {
     }
     
     async showOtherUser(req: Request, res: Response) {
-        const user = await userService.showUserDetail(this.requireParam(req, "other_user_id"));
+        const user = await userService.showUserDetail(requireParam(req, "other_user_id"));
 
         res.status(200).json({
             data: user,

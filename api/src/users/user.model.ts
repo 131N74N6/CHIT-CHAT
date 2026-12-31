@@ -44,7 +44,9 @@ export const userSchema = z.object({
         .max(32, "maximum user data limit is 32"),
 
         page: z.number({ error: "invalid user data page" })
-        .min(1, "user data page must be start from 1")
+        .min(1, "user data page must be start from 1"),
+
+        name: z.optional(z.string({ error: "invalid username" }))
     })
 });
 

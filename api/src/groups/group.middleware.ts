@@ -14,7 +14,7 @@ class GroupMiddleware {
         },
         limits: { fileSize: this.maxFileSize, files: 1 },
         storage: multer.memoryStorage()
-    }).single("image");
+    }).single("file");
 }
 
 const groupMiddleware = new GroupMiddleware();

@@ -2,7 +2,7 @@ import Loading from "../loading/Loading";
 import Navbar from "../navbar/Navbar";
 import useUserChatService from "../user_chats/useUserChatService";
 import UserList from "./UserList";
-import useUserProfileService from "./useUserProfileService";
+import useUserService from "./useUserService";
 import { useEffect } from "react";
 import { useMessageStore } from "../alert/useMessageStore";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
@@ -29,7 +29,7 @@ export default function Home() {
     const showUserProfilePopUp = useUserStore((state) => state.showUserProfilePopUp);
 
     const userChat = useUserChatService();
-    const userProfile = useUserProfileService();
+    const userProfile = useUserService();
 
     useEffect(() => {
         if (message) {
@@ -87,7 +87,7 @@ export default function Home() {
                     />
                 ) : receiverId && receiverId !== "" && showUserProfilePopUp ? (
                     <UserProfilePopUp 
-                        _id={userProfile.showOtherUser.data ? userProfile.showOtherUser.data._id : "-"}
+                        id={userProfile.showOtherUser.data ? userProfile.showOtherUser.data.id : "-"}
                         address={userProfile.showOtherUser.data ? userProfile.showOtherUser.data.address : "-"}
                         description={userProfile.showOtherUser.data ? userProfile.showOtherUser.data.description : "-"}
                         error={userProfile.showOtherUser.error}

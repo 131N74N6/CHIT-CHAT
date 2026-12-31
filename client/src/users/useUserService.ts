@@ -1,18 +1,18 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { useUserStore } from "./useUserStore";
 import { useNavbarStore } from "../navbar/useNavbarStore";
 import { useRef } from "react";
 import { useMessageStore } from "../alert/useMessageStore";
-import { apiRequest, apiUpload } from "../api";
+import { apiRequest, apiUpload } from "../cores/api_core";
 import type { UserDetail, Users } from "./user_model";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 import { useChatbotStore } from "../chatbots/useChatbotStore";
 
-export default function useUserProfileService() {
+export default function useUserService() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -60,14 +60,14 @@ export default function useUserProfileService() {
 
     const changeUserMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/users`;
+            const endpoint = "/api/v1/users";
             const newUserInfo = new FormData();
             newUserInfo.append("address", address.trim());
             newUserInfo.append("description", description.trim());
             newUserInfo.append("gender", gender.trim());
             newUserInfo.append("name", username.trim());
 
-            if (profilePicture) newUserInfo.append("image", profilePicture);
+            if (profilePicture) newUserInfo.append("file", profilePicture);
 
             await apiUpload(endpoint, newUserInfo, "PUT");
         },
@@ -113,7 +113,7 @@ export default function useUserProfileService() {
 
     const deleteUserMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/users`;
+            const endpoint = "/api/v1/users";
             await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (error) => {
@@ -134,14 +134,14 @@ export default function useUserProfileService() {
             useGroupChatStore.persist.clearStorage();
             useUserStore.persist.clearStorage();
             useUserChatStore.persist.clearStorage();
-            navigate("/sign-in");
+            navigate({ to: "/sign-in" });
         }
     });
 
     const deleteUserProfilePictureMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/users/profile-picture`;
-            await apiRequest(endpoint, { method: "DELETE" });
+            const endpoint = "/api/v1/users/picture";
+            await apiRequest(endpoint, { method: "PUT" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -172,11 +172,11 @@ export default function useUserProfileService() {
     const showUsers = useInfiniteQuery({
         enabled: !!currentUserId,
         getNextPageParam: (lastPage, allPages) => {
-            if (lastPage.length < 14) return;
+            if (lastPage.length < 16) return;
             return allPages.length + 1;
         },
         queryFn: async ({pageParam = 1}: { pageParam?:number }) => {
-            const endpoint = `/api/v1/users/all?page=${pageParam}&limit=${16}`;
+            const endpoint = `/api/v1/users?page=${pageParam}&limit=${16}`;
             const request = await apiRequest<Users[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },

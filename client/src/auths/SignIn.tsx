@@ -1,6 +1,6 @@
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import useAuthService from "./useAuthService";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeClosed, MessageCircle } from "lucide-react";
 import { useEffect } from "react";
 import { useMessageStore } from "../alert/useMessageStore";
@@ -24,7 +24,7 @@ export default function SignIn() {
 
     useEffect(() => {
         if (auths.getCurrentUser.data && !auths.getCurrentUser.isLoading) {
-            navigate("/home", { replace: true });
+            navigate({ to: "/home" });
         }
     }, [auths.getCurrentUser.data, auths.getCurrentUser.isLoading, navigate]);
     

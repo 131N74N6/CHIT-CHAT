@@ -2,8 +2,8 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { useChatbotStore } from "./useChatbotStore";
 import { useUserStore } from "../users/useUserStore";
 import { useMessageStore } from "../alert/useMessageStore";
-import { apiRequest } from "../api";
-import type { IMessageBot } from "./model";
+import { apiRequest } from "../cores/api_core";
+import type { IMessageBot } from "./chatbot_model";
 
 export default function useChatbotService() {
     const queryClient = useQueryClient();
@@ -24,7 +24,7 @@ export default function useChatbotService() {
 
     const deleteAllMessagesMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/chatbots`;
+            const endpoint = "/api/v1/chatbots/all";
             await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (response) => {
@@ -41,8 +41,8 @@ export default function useChatbotService() {
 
     const deleteChosenMessagesMt = useMutation({
         mutationFn: async () => {
-            const data = JSON.stringify({ ids: selectedChatBotIds });
-            const endpoint = `/api/v1/chatbots/bulk`;
+            const data = JSON.stringify({ message_ids: selectedChatBotIds });
+            const endpoint = "/api/v1/chatbots/chosen";
             await apiRequest(endpoint, { body: data, method: "DELETE" });
         },
         onError: (response) => {
@@ -60,7 +60,7 @@ export default function useChatbotService() {
     const sendQuestionMt = useMutation({
         mutationFn: async () => {
             const data = JSON.stringify({ question: question });
-            const endpoint = `/api/v1/chatbots`;
+            const endpoint = "/api/v1/chatbots";
             return await apiRequest<string>(endpoint, { body: data, method: "POST" });
         },
         onError: (response) => {
@@ -79,12 +79,12 @@ export default function useChatbotService() {
     const showAllBotResults = useInfiniteQuery({
         enabled: !!currentUserId,
         getNextPageParam: (lastPage, allPages) => {
-            if (lastPage.length < 14) return;
+            if (lastPage.length < 16) return;
             return allPages.length + 1;
         },
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1}: { pageParam?: number }) => {
-            const endpoint = `/api/v1/chatbots?page=${pageParam}&limit=${28}`;
+            const endpoint = `/api/v1/chatbots?page=${pageParam}&limit=${16}`;
             const request = await apiRequest<IMessageBot[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },

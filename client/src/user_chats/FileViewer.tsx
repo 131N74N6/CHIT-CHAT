@@ -1,6 +1,6 @@
 import { AudioLines, File, FileText, FileTypeCorner, FolderArchive, Paperclip, Sheet } from "lucide-react";
 import type { IFilePreview } from "./user-chat_model";
-import cn from "../cn";
+import cn from "../cores/cn_core";
 
 export default function FileViewer(props: IFilePreview) {
     return (

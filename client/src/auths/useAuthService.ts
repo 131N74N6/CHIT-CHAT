@@ -1,20 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { useNavbarStore } from "../navbar/useNavbarStore";
 import { useChatbotStore } from "../chatbots/useChatbotStore";
 import { useMessageStore } from "../alert/useMessageStore";
-import { createAuthClient } from "better-auth/client";
-import type { AuthServiceApi } from "../../../api/src/auths/model";
-import { inferAdditionalFields } from "better-auth/client/plugins";
 import { useAuthStore } from "./useAuthStore";
 import { useEffect } from "react";
 import { useUserStore } from "../users/useUserStore";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
-import { apiRequest } from "../api";
-import useUserProfileWebSocket from "../users/useUserProfileWebSocket";
+import { apiRequest } from "../cores/api_core";
+import useUserWebSocket from "../users/useUserWebSocket";
+import type { UserDetail } from "../users/user_model";
+import { betterAuthClient } from "./auth_config";
 
 export default function useAuthService() {
     const navigate = useNavigate();
@@ -48,45 +47,29 @@ export default function useAuthService() {
 
     const resetUserState = useUserStore((state) => state.resetUserState);
 
-    const setGroupIds = useUserStore((state) => state.setGroupIds);
-
-    useUserProfileWebSocket();
-
-    const authServiceClient = createAuthClient({
-        baseURL: import.meta.env.VITE_BASE_API_URL,
-        plugins: [inferAdditionalFields<AuthServiceApi>()],
-        fetchOptions: {
-            credentials: "include"
-        }
-    });
+    useUserWebSocket();
 
     const getCurrentUser = useQuery({
         queryKey: ["current-user"],
         queryFn: async () => {
             const [sessionResponse, meResponse] = await Promise.all([
-                authServiceClient.getSession(),
-                apiRequest<any>("/api/v1/users/me", { method: "GET" }),
+                betterAuthClient.getSession(),
+                apiRequest<UserDetail>("/api/v1/users/me", { method: "GET" }),
             ]);
 
-            if (sessionResponse.error || !meResponse.data) {
-                return null;
-            }
+            if (sessionResponse.error || !meResponse.data) return null;
 
             const user = meResponse.data;
 
             return { 
+                id: user.id,
                 address: user.address, 
                 created_at: user.createdAt,
                 description: user.description,
-                email: user.email,
                 gender: user.gender, 
-                group_ids: user.group_ids,
-                profile_picture: {
-                    public_id: user.image_public_id,
-                    url: user.image,
-                },
-                user_id: user._id,
-                user_name: user.name,
+                image: user.image,
+                image_public_id: user.image_public_id,
+                name: user.name,
                 user_session: sessionResponse.data?.session ?? null
             }
         },
@@ -94,21 +77,14 @@ export default function useAuthService() {
     });
 
     useEffect(() => {
-        if (getCurrentUser.data && getCurrentUser.data.user_id) {
-            setCurrentUserId(getCurrentUser.data.user_id);
+        if (getCurrentUser.data && getCurrentUser.data.id) {
+            setCurrentUserId(getCurrentUser.data.id);
         }
-        
-        if (
-            getCurrentUser.data && getCurrentUser.data.group_ids && 
-            getCurrentUser.data.group_ids.length > 0
-        ) {
-            setGroupIds(getCurrentUser.data.group_ids);
-        }
-    }, [getCurrentUser.data?.user_id, setCurrentUserId]);
+    }, [getCurrentUser.data?.id, setCurrentUserId]);
 
     const signInMt = useMutation({
         mutationFn: async () => {
-            const request = await authServiceClient.signIn.email({
+            const request = await betterAuthClient.signIn.email({
                 email: emailForSignIn.trim(),
                 password: passwordForSignIn.trim()
             });
@@ -122,14 +98,14 @@ export default function useAuthService() {
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["current-user"] });
-            navigate("/home");
+            navigate({ to: "/home" });
             resetSignInState();
         }
     });
 
     const signOutMt = useMutation({
         mutationFn: async () => {
-            const request = await authServiceClient.signOut();
+            const request = await betterAuthClient.signOut();
             if (request.error) throw new Error(request.error.message);
             return request.data;
         },
@@ -151,16 +127,25 @@ export default function useAuthService() {
             useGroupChatStore.persist.clearStorage();
             useUserStore.persist.clearStorage();
             useUserChatStore.persist.clearStorage();
-            navigate("/sign-in");
+            navigate({ to: "/sign-in" });
         }
     });
 
     const signUpMt = useMutation({
         mutationFn: async () => {
-            const request = await authServiceClient.signUp.email({
+            const request = await betterAuthClient.signUp.email({
+                address: "-",
+                description: "-",
                 email: emailForSignUp.trim(),
+                gender: "-",
+                image: "-",
+                image_filename: "-",
+                image_filetype: "-",
+                image_public_id: "-",
+                image_resource_type: "-",
                 name: userNameForSignUp.trim(),
-                password: passwordForSignUp.trim()
+                name_lower: userNameForSignUp.trim().toLowerCase(),
+                password: passwordForSignUp.trim(),
             });
 
             if (request.error) throw new Error(request.error.message);
@@ -172,7 +157,7 @@ export default function useAuthService() {
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["current-user"] });
-            navigate("/home");
+            navigate({ to: "/home" });
             resetSignUpState();
         }
     });

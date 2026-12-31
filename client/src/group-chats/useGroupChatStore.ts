@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { IGroupChatState } from "./model";
+import type { IGroupChatState } from "./group-chat_model";
 import { persist } from "zustand/middleware";
 
 export const useGroupChatStore = create<IGroupChatState>()(persist((set) => ({

@@ -1,10 +1,10 @@
-import cn from "../cn";
+import cn from "../cores/cn_core";
 import { Camera, MessageCircle, UserCircle, X } from "lucide-react";
 import Loading from "../loading/Loading";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
 import { useGroupProfileStore } from "./useGroupProfileStore";
 import type { IGroupProfileDetailPopUp } from "./group_model";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
 import { useEffect } from "react";
 
 export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
@@ -38,31 +38,19 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
     
     useEffect(() => {
         if (editMode) {
-            setGroupName(props.groupProfile.group_name);
-            setGroupDescription(props.groupProfile.description);
+            setGroupName(props.group.group_name);
+            setGroupDescription(props.group.group_description);
 
-            props.groupProfile && props.groupProfile.picture.public_id !== "-" ? 
-            setOldGroupProfilePicture(props.groupProfile.picture) : setOldGroupProfilePicture({
-                file_name: "",
-                file_type: "",
-                public_id: "",
-                resource_type: "",
-                url: "",
-            });
+            props.group.group_profile_picture !== "-" ? 
+            setOldGroupProfilePicture(props.group.group_profile_picture) : setOldGroupProfilePicture("");
         } else {
             setGroupDescription("-");
             setGroupName("-");
             setSelectedProfileGroup(null);
-            setOldGroupProfilePicture({
-                file_name: "",
-                file_type: "",
-                public_id: "",
-                resource_type: "",
-                url: "",
-            });
+            setOldGroupProfilePicture("");
             setSelectedProfileGroupUrl("");
         }
-    }, [editMode, groupId, props.groupProfile]);
+    }, [editMode, groupId, props.group]);
 
     const seeGroupChat = () => {
         setShowGroupChatPopUp(true);
@@ -82,14 +70,14 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
 
     return (
         <section className="h-full overflow-y-auto flex flex-col w-full">
-            {props.groupProfile.isLoading ? (
+            {props.group.isLoading ? (
                 <div className="flex justify-center items-center h-full">
                     <Loading/>
                 </div>
-            ) : props.groupProfile.error ? (
+            ) : props.group.error ? (
                 <div className="flex justify-center items-center h-full">
                     <div className="text-center font-medium text-4xl text-gray-800">
-                        {props.groupProfile.error.message}
+                        {props.group.error.message}
                     </div>
                 </div>
             ) : editMode ? (
@@ -97,13 +85,13 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                     className="flex flex-col h-full p-2.5 gap-3 overflow-y-auto" 
                     onSubmit={(event: React.SubmitEvent<HTMLFormElement>) => {
                         event.preventDefault();
-                        props.groupProfile.changeGroupMt.mutate();
+                        props.group.changeGroupMt.mutate();
                     }}
                 >
                     <input
                         className="hidden"
-                        onChange={props.groupProfile.handleImagePreview}
-                        ref={props.groupProfile.fileInputRef}
+                        onChange={props.group.handleImagePreview}
+                        ref={props.group.fileInputRef}
                         type="file"
                     />
                     <div className="flex justify-center">
@@ -133,12 +121,12 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                                         <X size={1}/>
                                     </button>
                                 </div>
-                            ) : oldGroupProfilePicture.public_id && oldGroupProfilePicture.public_id !== "-" ? (
+                            ) : oldGroupProfilePicture !== "-" ? (
                                 <div className="w-full h-full relative group">
                                     <img
-                                        alt={oldGroupProfilePicture.public_id}
+                                        alt={props.group.group_name}
                                         className="w-full h-full object-cover rounded-full" 
-                                        src={oldGroupProfilePicture.url}
+                                        src={oldGroupProfilePicture}
                                     />
                                     <button
                                         className={cn(
@@ -147,7 +135,7 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                                             "flex justify-center items-center p-1.5 absolute top-1 left-[46%]"
                                         )}
                                         disabled={props.isProcessing}
-                                        onClick={() => props.groupProfile.deleteGroupProfilePictureMt.mutate()}
+                                        onClick={() => props.group.deleteGroupProfilePictureMt.mutate()}
                                         type="button"
                                     >
                                         <X size={20}/>
@@ -159,7 +147,7 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                                         "flex justify-center items-center text-gray-900 bg-gray-200",
                                         "w-full h-full rounded-full cursor-pointer font-medium "
                                     )}
-                                    onClick={() => props.groupProfile.fileInputRef.current?.click()}
+                                    onClick={() => props.group.fileInputRef.current?.click()}
                                 >
                                     <Camera size={22}/>
                                 </div>
@@ -242,13 +230,13 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                     </div>
                     <div className="flex justify-center">
                         <div className="w-20 h-20 rounded-full">
-                            {props.groupProfile && 
-                            props.groupProfile.picture.public_id !== "-" ? (
+                            {props.group && 
+                            props.group.group_profile_picture !== "-" ? (
                                 <div className="w-full h-full rounded-full">
                                     <img
-                                        alt={props.groupProfile.picture.public_id}
+                                        alt={props.group.group_name}
                                         className="w-full h-full object-cover rounded-full"
-                                        src={props.groupProfile.picture.url}
+                                        src={props.group.group_profile_picture}
                                     />
                                 </div>
                             ) : (
@@ -256,7 +244,7 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                                     "bg-blue-600 text-white font-medium text-2xl",
                                     "flex justify-center items-center w-full h-full rounded-full"
                                 )}>
-                                    {props.groupProfile?.group_name[0]}
+                                    {props.group?.group_name[0]}
                                 </div>
                             )}
                         </div>
@@ -265,30 +253,30 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                         <div className="flex flex-col gap-1.5">
                             <div className="text-[1rem] font-medium text-gray-800">Created At</div>
                             <div className="text-[1rem] font-medium text-gray-800">
-                                {new Date(props.groupProfile.created_at).toLocaleString()}
+                                {new Date(props.group.created_at).toLocaleString()}
                             </div>
                         </div>
                         <div className="flex flex-col gap-1.5">
                             <div className="text-[1rem] font-medium text-gray-800">Group ID</div>
                             <div className="text-[1rem] font-medium text-gray-800">
-                                {props.groupProfile._id}
+                                {props.group.id}
                             </div>
                         </div>
                         <div className="flex flex-col gap-1.5">
                             <div className="text-[1rem] font-medium text-gray-800">Group Name</div>
                             <div className="text-[1rem] font-medium text-gray-800">
-                                {props.groupProfile.group_name}
+                                {props.group.group_name}
                             </div>
                         </div>
                         <div className="flex flex-col gap-1.5">
                             <div className="text-[1rem] font-medium text-gray-800">Description</div>
                             <div className="text-[1rem] font-medium text-gray-800">
-                                {props.groupProfile.description}
+                                {props.group.group_description}
                             </div>
                         </div>
                     </div>
                     <div className="flex flex-col">
-                        {props.groupProfile.isGroupOwner ? (
+                        {props.group.isOwnData ? (
                             <div className="grid grid-cols-2 gap-2">
                                 <button
                                     className={cn(
@@ -296,7 +284,7 @@ export default function GroupDetailPopUp(props: IGroupProfileDetailPopUp) {
                                         "text-[0.8rem] hover:bg-gray-500 hover:text-white transition-colors font-medium p-1.5"
                                     )}
                                     disabled={props.isProcessing}
-                                    onClick={() => props.groupProfile.deleteGroupMt.mutate()}
+                                    onClick={() => props.group.deleteGroupMt.mutate()}
                                     type="button"
                                 >
                                     Delete room

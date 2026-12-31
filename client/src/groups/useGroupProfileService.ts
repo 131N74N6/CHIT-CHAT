@@ -1,14 +1,14 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMessageStore } from "../alert/useMessageStore";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { useUserStore } from "../users/useUserStore";
 import { useGroupProfileStore } from "./useGroupProfileStore";
 import { useRef } from "react";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
-import { apiRequest, apiUpload } from "../api";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
+import { apiRequest, apiUpload } from "../cores/api_core";
 import type { IGroupProfileDetail, IGroups } from "./group_model";
 import useGroupProfileWebSocket from "./useGroupProfileWebSocket";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
 
 export default function useGroupProfileService() {
     const navigate = useNavigate();
@@ -44,14 +44,14 @@ export default function useGroupProfileService() {
 
     const changeGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups`;
-            const newGroupProfileInfo = new FormData();
-            newGroupProfileInfo.append("_id", groupId.trim());
-            if (groupDescription) newGroupProfileInfo.append("group_description", groupDescription.trim());
-            if (groupName) newGroupProfileInfo.append("group_name", groupName.trim());
-            if (selectedProfileGroup) newGroupProfileInfo.append("group_profile", selectedProfileGroup);
+            const endpoint = "/api/v1/groups";
+            const newGroupData = new FormData();
+            newGroupData.append("id", groupId.trim());
+            newGroupData.append("group_name", groupName.trim());
+            if (groupDescription) newGroupData.append("group_description", groupDescription.trim());
+            if (selectedProfileGroup) newGroupData.append("file", selectedProfileGroup);
 
-            await apiUpload(endpoint, newGroupProfileInfo, "PUT");
+            await apiUpload(endpoint, newGroupData, "PUT");
         },
         onError: (error) => {
             setMessage(error.message);
@@ -78,13 +78,13 @@ export default function useGroupProfileService() {
         
     const createGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups`;
-            const formData = new FormData();
-            formData.append("group_name", groupName.trim());
-            if (groupDescription) formData.append("group_description", groupDescription.trim());
-            if (selectedProfileGroup) formData.append("group_profile", selectedProfileGroup);
+            const endpoint = "/api/v1/groups";
+            const newGroupData = new FormData();
+            newGroupData.append("group_name", groupName.trim());
+            if (groupDescription) newGroupData.append("group_description", groupDescription.trim());
+            if (selectedProfileGroup) newGroupData.append("file", selectedProfileGroup);
 
-            await apiUpload(endpoint, formData, "POST");
+            await apiUpload(endpoint, newGroupData, "POST");
         },
         onError: (error) => {
             setMessage(error.message);
@@ -105,14 +105,15 @@ export default function useGroupProfileService() {
             setSelectedProfileGroupUrl(null);
             setGroupDescription("");
             setGroupName("");
-            navigate("/rooms");
+            navigate({ to: "/groups" });
         }
     });
 
     const deleteGroupMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups?group_id=${groupId}`;
-            await apiRequest(endpoint, { method: "DELETE" });
+            const endpoint = "/api/v1/groups";
+            const data = JSON.stringify({ id: groupId.trim() });
+            await apiRequest(endpoint, { body: data, method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -137,14 +138,15 @@ export default function useGroupProfileService() {
             setShowGroupChatFilesPopUp(false);
             setShowGroupChatFilePreviewPopUp(false);
             setGroupId("");
-            navigate("/rooms");
+            navigate({ to: "/groups" });
         }
     });
 
     const deleteGroupProfilePictureMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/v1/groups/${groupId}`;
-            await apiRequest(endpoint, { method: "PUT" });
+            const endpoint = "/api/v1/groups/rm-pict";
+            const data = JSON.stringify({ id: groupId.trim() });
+            await apiRequest(endpoint, { body: data, method: "PUT" });
         },
         onError: (error) => {
             setMessage(error.message);

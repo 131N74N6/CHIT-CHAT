@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useMessageStore } from "../alert/useMessageStore";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
 import { useUserStore } from "../users/useUserStore";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "../api";
+import { apiRequest } from "../cores/api_core";
 
 function buildWsUrl(backend_url: string, group_id: string, token: string) {
     const wsProtocol = backend_url.startsWith("https") ? "wss:" : "ws:";

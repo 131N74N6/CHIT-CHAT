@@ -7,9 +7,9 @@ import { TGroup } from "../groups/group.model";
 import { Filter } from "firebase-admin/firestore";
 
 class GroupMemberRepository {
-    async isGroupOwner(props: Pick<TGroupMember["schema"]["filtered"], "id" | "user_id">) {
+    async isGroupOwner(props: Pick<TGroupMember["schema"]["filtered"], "group_id" | "user_id">) {
         const groupSnap = await firebaseCollections.groups
-        .doc(props.id.trim())
+        .doc(props.group_id.trim())
         .get();
 
         if (!groupSnap.exists) throw new ChitChatApiError(404, "group not found");
@@ -54,10 +54,22 @@ class GroupMemberRepository {
         }));
     }
 
-    async deleteMember(props: Pick<TGroupMember["schema"]["filtered"], "id" | "group_id" | "user_id">) {
+    async kickMember(props: Pick<TGroupMember["schema"]["filtered"], "id" | "group_id">) {
         const members = await firebaseCollections.group_members
         .where(Filter.and(
             Filter.where("id", "==", props.id.trim()),
+            Filter.where("group_id", "==", props.group_id.trim())
+        ))
+        .get();
+
+        if (members.empty) return;
+
+        await members.docs[0].ref.delete();
+    }
+
+    async leftGroup(props: Pick<TGroupMember["schema"]["filtered"], "group_id" | "user_id">) {
+        const members = await firebaseCollections.group_members
+        .where(Filter.and(
             Filter.where("group_id", "==", props.group_id.trim()),
             Filter.where("user_id", "==", props.user_id.trim())
         ))
@@ -89,16 +101,12 @@ class GroupMemberRepository {
 
         return groupMember.docs
         .map((doc) => firebaseHelpers.toDoc<TGroupMember["schema"]["data"]>(doc))
-        .map((doc) => {
-            return {
-                id: doc.id,
-                created_at: doc.created_at,
-                group_id: doc.group_id,
-                username: doc.username,
-                user_id: doc.user_id,
-                user_profile_picture: doc.user_profile_picture
-            }
-        });
+        .map((doc) => ({
+            id: doc.id,
+            username: doc.username,
+            user_id: doc.user_id,
+            user_profile_picture: doc.user_profile_picture
+        }));
     }
 }
 

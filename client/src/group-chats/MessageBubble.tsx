@@ -1,12 +1,12 @@
 import { FileIcon } from "lucide-react";
-import type { IGroupMessageData } from "./model";
-import cn from "../cn";
+import type { IGroupMessageData } from "./group-chat_model";
+import cn from "../cores/cn_core";
 import { useGroupChatStore } from "./useGroupChatStore";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
 import { useGroupProfileStore } from "../groups/useGroupProfileStore";
 import { useUserStore } from "../users/useUserStore";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 
 export default function MessageBubble(props: IGroupMessageData) {
     const navigate = useNavigate();
@@ -36,17 +36,17 @@ export default function MessageBubble(props: IGroupMessageData) {
     
     const setShowUserProfilePopUp = useUserStore((state) => state.setShowUserProfilePopUp);
 
-    const isSelected = chosenMessageIdsFromGroup.includes(props.chat._id);
+    const isSelected = chosenMessageIdsFromGroup.includes(props.chat.id);
 
-    const closeUserChatPopUp = () => {
+    function closeUserChatPopUp() {
         setShowUserMedia(false);
         setShowUserChatPopUp(false);
         setShowUserChatFilesPopUp(false);
         setShowUserProfilePopUp(false);
     }
 
-    const seeGroupChatFiles = () => {
-        setGroupMessageId(props.chat._id);
+    function seeGroupChatFiles() {
+        setGroupMessageId(props.chat.id);
         setShowGroupChatPopUp(false);
         setShowMemberPopUp(false);
         setShowProfile(false);
@@ -54,8 +54,8 @@ export default function MessageBubble(props: IGroupMessageData) {
         setShowGroupChatFilePreviewPopUp(true);
     }
 
-    const seeUserChat = () => {
-        navigate("/home");
+    function seeUserChat() {
+        navigate({ to: "/home" });
         setReceiverId(props.chat.sender_id);
         setShowUserMedia(false);
         setShowUserChatPopUp(true);
@@ -63,9 +63,11 @@ export default function MessageBubble(props: IGroupMessageData) {
         setShowUserProfilePopUp(false);
     }
 
-    const selectMessage = () => {
+    function selectMessage() {
         if (!selectMode) return;
-        setChosenMessageIdsFromGroup(props.chat._id);
+
+        setChosenMessageIdsFromGroup(props.chat.id);
+        
         if (props.own) {
             setChosenMessageFromGroup(props.chat);
         } else {
@@ -100,7 +102,7 @@ export default function MessageBubble(props: IGroupMessageData) {
                 disabled={props.isProcessing}
                 onClick={() => {
                     if (props.own) {
-                        navigate("/profile");
+                        navigate({ to: "/profile" });
                         closeUserChatPopUp();
                     } else {
                         seeUserChat();
@@ -111,7 +113,7 @@ export default function MessageBubble(props: IGroupMessageData) {
                 {props.chat.sender_name}
             </button>
             <div className="wrap-break-word font-medium text-base">
-                {props.chat.text}
+                {props.chat.message}
             </div>
             {new Date(props.chat.created_at).getSeconds() === new Date(props.chat.updated_at).getSeconds() ? (
                 <div className="wrap-break-word font-medium text-[14px]">

@@ -10,20 +10,8 @@ export interface IGroupProfileState {
     groupName: string;
     setGroupName: (groupName: string) => void;
 
-    oldGroupProfilePicture: {
-        file_name: string;
-        file_type: string;
-        public_id: string;
-        resource_type: string;
-        url: string;
-    };
-    setOldGroupProfilePicture: (oldGroupProfilePicture: {
-        file_name: string;
-        file_type: string;
-        public_id: string;
-        resource_type: string;
-        url: string;
-    }) => void
+    oldGroupProfilePicture: string;
+    setOldGroupProfilePicture: (oldGroupProfilePicture: string) => void
     
     resetGroupProfileState: () => void;
     
@@ -38,15 +26,9 @@ export interface IGroupProfileState {
 }
 
 export interface IGroups {
-    _id: string;
-    group_name: string
-    group_profile: {
-        file_name: string;
-        file_type: string;
-        public_id: string;
-        resource_type: string;
-        url: string;
-    };
+    id: string;
+    group_name: string;
+    group_profile_picture: string;
 }
 
 export interface IGroupProfileData {
@@ -55,18 +37,11 @@ export interface IGroupProfileData {
 }
 
 export interface IGroupProfileDetail {
-    _id: string;
+    id: string;
     created_at: Date;
     group_description: string;
-    group_profile: {
-        file_name: string;
-        file_type: string;
-        public_id: string;
-        resource_type: string;
-        url: string;
-    };
     group_name: string;
-    owner_id: string;
+    group_profile_picture: string;
 }
 
 export interface IGroupProfileList {
@@ -81,25 +56,19 @@ export interface IGroupProfileDetailPopUp {
     groupMember: {
         leftGroupMt: UseMutationResult<unknown, Error, void, unknown>;
     }
-    groupProfile: {
-        _id: string;
-        changeGroupMt: UseMutationResult<void, Error, void, unknown>;
+    group: {
+        id: string;
         created_at: Date;
+        group_description: string;
+        group_name: string;
+        group_profile_picture: string;
+        changeGroupMt: UseMutationResult<void, Error, void, unknown>;
         deleteGroupMt: UseMutationResult<void, Error, void, unknown>;
         deleteGroupProfilePictureMt: UseMutationResult<void, Error, void, unknown>
-        description: string;
         error: Error | null;
         fileInputRef: React.RefObject<HTMLInputElement | null>;
         handleImagePreview: (event: React.ChangeEvent<HTMLInputElement, Element>) => void;
-        picture: {
-            file_name: string;
-            file_type: string;
-            public_id: string;
-            resource_type: string;
-            url: string;
-        };
-        group_name: string;
-        groupOwnerId: string;
+        isOwnData: boolean;
         isLoading: boolean;
     }
     isProcessing: boolean;

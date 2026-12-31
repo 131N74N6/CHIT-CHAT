@@ -50,12 +50,12 @@ export interface IGroupChatState {
 }
 
 export interface IGroupMessage {
-    _id: string;
+    id: string;
     created_at: Date;
     files_total: number;
-    text: string;
-    sender_name: string;
     sender_id: string;
+    sender_name: string;
+    message: string;
     updated_at: Date;
 }
 
@@ -104,17 +104,10 @@ export interface IGroupChatPopUp {
         isProcessing: boolean;
         sendChatToGroup: UseMutationResult<void, Error, void, unknown>;
     }
-    group_profile: {
-        _id: string;
-        group_description: string;
-        picture: {
-            file_name: string;
-            file_type: string;
-            public_id: string;
-            resource_type: string;
-            url: string;
-        };
+    group: {
+        id: string;
         group_name: string;
+        group_profile_picture: string;
     }
 }
 

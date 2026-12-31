@@ -1,5 +1,5 @@
-import cn from "../cn";
-import type { iPopUpOptionForGroup } from "./model";
+import cn from "../cores/cn_core";
+import type { iPopUpOptionForGroup } from "./group-chat_model";
 import { useGroupChatStore } from "./useGroupChatStore";
 
 export default function PopUpOption(props: iPopUpOptionForGroup) {

@@ -1,10 +1,10 @@
 import { ImageMinus, UserMinus, UserPen } from "lucide-react";
 import useAuthService from "../auths/useAuthService";
 import Navbar from "../navbar/Navbar";
-import useUserProfileService from "../users/useUserProfileService";
-import cn from "../cn";
+import useUserProfileService from "../users/useUserService";
+import cn from "../cores/cn_core";
 import { useUserStore } from "../users/useUserStore";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 
 export default function Settings() {
     const navigate = useNavigate();
@@ -65,7 +65,7 @@ export default function Settings() {
                     )}
                     onClick={() => {
                         setEditMode(true);
-                        navigate("/profile");
+                        navigate({ to: "/profile" });
                     }}
                     type="button"
                 >

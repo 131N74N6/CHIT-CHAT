@@ -159,17 +159,15 @@ class GroupChatRepository {
         return groupChats.docs
         .map((doc) => firebaseHelpers.toDoc<TGroupChat["schema"]["data"]>(doc))
         .filter((doc) => !(doc.hidden_for ?? []).includes(props.sender_id.trim()))
-        .map((doc) => {
-            return { 
-                id: doc.id, 
-                created_at: doc.created_at, 
-                files_total: doc.files_total, 
-                sender_id: doc.sender_id, 
-                sender_name: doc.sender_name, 
-                message: doc.message, 
-                updated_at: doc.updated_at 
-            }
-        });
+        .map((doc) => ({ 
+            id: doc.id, 
+            created_at: doc.created_at, 
+            files_total: doc.files_total, 
+            sender_id: doc.sender_id, 
+            sender_name: doc.sender_name, 
+            message: doc.message, 
+            updated_at: doc.updated_at 
+        }));
     }
 }
 

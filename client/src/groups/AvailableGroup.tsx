@@ -5,17 +5,17 @@ import { useMessageStore } from "../alert/useMessageStore";
 import Alert from "../alert/Alert";
 import GroupList from "./GroupList";
 import useGroupProfileService from "./useGroupProfileService";
-import useGroupChatService from "../group_chats/useGroupChatService";
-import useGroupMemberService from "../group_members/useGroupMemberService";
-import { useGroupChatStore } from "../group_chats/useGroupChatStore";
-import PopUpOption from "../group_chats/PopUpOption";
-import GroupChatPopUp from "../group_chats/GroupChatPopUp";
-import { useGroupMemberStore } from "../group_members/useGroupMemberStore";
-import GroupMemberPopUp from "../group_members/GroupMemberPopUp";
+import useGroupChatService from "../group-chats/useGroupChatService";
+import useGroupMemberService from "../group-members/useGroupMemberService";
+import { useGroupChatStore } from "../group-chats/useGroupChatStore";
+import PopUpOption from "../group-chats/PopUpOption";
+import GroupChatPopUp from "../group-chats/GroupChatPopUp";
+import { useGroupMemberStore } from "../group-members/useGroupMemberStore";
+import GroupMemberPopUp from "../group-members/GroupMemberPopUp";
 import { useGroupProfileStore } from "./useGroupProfileStore";
 import GroupProfilePopUp from "./GroupProfilePopUp";
-import GroupChatFilesPopUp from "../group_chats/GroupChatFilesPopUp";
-import GroupChatFilesPreviewPopUp from "../group_chats/GroupChatFilesPreviewPopUp";
+import GroupChatFilesPopUp from "../group-chats/GroupChatFilesPopUp";
+import GroupChatFilesPreviewPopUp from "../group-chats/GroupChatFilesPreviewPopUp";
 
 export default function AvailableGroup() {
     const groupId = useGroupChatStore((state) => state.groupId);
@@ -45,9 +45,6 @@ export default function AvailableGroup() {
             return () => clearTimeout(timer);
         }
     }, [message, setMessage]);
-
-    const groupOwnerId = groupProfile.showGroupDetail.data ? 
-    groupProfile.showGroupDetail.data.owner_id : "";
 
     return (
         <section className="flex md:flex-row flex-col gap-2 p-2 h-dvh relative z-10">
@@ -89,63 +86,44 @@ export default function AvailableGroup() {
                             isProcessing: groupChat.isProcessing || groupMember.isProcessing || groupProfile.isProcessing,
                             sendChatToGroup: groupChat.sendChatToGroup
                         }} 
-                        group_profile={{
-                            _id: groupProfile.showGroupDetail.data ?
-                            groupProfile.showGroupDetail.data._id : "-",
+                        group={{
+                            id: groupProfile.showGroupDetail.data ?
+                            groupProfile.showGroupDetail.data.id : "-",
 
-                            group_description: groupProfile.showGroupDetail.data ?
-                            groupProfile.showGroupDetail.data.group_description : "-",
+                            group_profile_picture: groupProfile.showGroupDetail.data ?
+                            groupProfile.showGroupDetail.data.group_profile_picture : "",
 
-                            picture: {
-                                file_name: groupProfile.showGroupDetail.data &&
-                                groupProfile.showGroupDetail.data.group_profile.file_name !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.file_name : "-",
-
-                                file_type: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.file_type !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.file_type : "-",
-
-                                public_id: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.public_id !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.public_id : "-",
-
-                                resource_type: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.resource_type !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.resource_type : "-",
-
-                                url: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.url !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.url : "-"
-                            },
                             group_name: groupProfile.showGroupDetail.data ?
                             groupProfile.showGroupDetail.data.group_name : "-"
                         }}
                     />
                 ) : groupId && groupId !== "" && showMemberPopUp ? (
                     <GroupMemberPopUp 
-                        groupMembers={{
-                            data: groupMember.showGroupMembers.data ? 
-                            groupMember.showGroupMembers.data.pages.flat() : [],
-
-                            error: groupMember.showGroupMembers.error,
-                            fetchNextPage: groupMember.showGroupMembers.fetchNextPage,
-                            hasNextPage: groupMember.showGroupMembers.hasNextPage,
-                            isFetchingNextPage: groupMember.showGroupMembers.isFetchingNextPage,
-                            groupOwnerId: groupOwnerId,
-                            isLoading: groupMember.showGroupMembers.isLoading,
-                            kickMemberMt: groupMember.kickMemberMt
-                        }}
-                        
-                        isProcessing={groupChat.isProcessing || groupMember.isProcessing || groupProfile.isProcessing}
+                        data={
+                            groupMember.showGroupMembers.data ? 
+                            groupMember.showGroupMembers.data.pages.flat() : []
+                        }
+                        error={groupMember.showGroupMembers.error}
+                        fetchNextPage={groupMember.showGroupMembers.fetchNextPage}
+                        hasNextPage={groupMember.showGroupMembers.hasNextPage}
+                        isFetchingNextPage={groupMember.showGroupMembers.isFetchingNextPage}
+                        isLoading={groupMember.showGroupMembers.isLoading}
+                        isOwnData={groupMember.isGroupOwner.data ? groupMember.isGroupOwner.data : false}
+                        kickMemberMt={groupMember.kickMemberMt}
+                        isProcessing={
+                            groupChat.isProcessing || 
+                            groupMember.isProcessing || 
+                            groupProfile.isProcessing
+                        }
                     />
                 ) : groupId && groupId !== "" && showProfile ? (
                     <GroupProfilePopUp 
                         groupMember={{
                             leftGroupMt: groupMember.leftGroupMt
                         }} 
-                        groupProfile={{
-                            _id: groupProfile.showGroupDetail.data ? 
-                            groupProfile.showGroupDetail.data._id : "-",
+                        group={{
+                            id: groupProfile.showGroupDetail.data ? 
+                            groupProfile.showGroupDetail.data.id : "-",
                             
                             changeGroupMt: groupProfile.changeGroupMt,
 
@@ -155,39 +133,21 @@ export default function AvailableGroup() {
                             deleteGroupMt: groupProfile.deleteGroupMt,
                             deleteGroupProfilePictureMt: groupProfile.deleteGroupProfilePictureMt,
 
-                            description: groupProfile.showGroupDetail.data ? 
+                            group_description: groupProfile.showGroupDetail.data ? 
                             groupProfile.showGroupDetail.data.group_description : "-",
 
                             error: groupProfile.showGroupDetail.error,
                             fileInputRef: groupProfile.fileInputRef,
                             handleImagePreview: groupProfile.handleImagePreview,
 
-                            picture: {
-                                file_name: groupProfile.showGroupDetail.data &&
-                                groupProfile.showGroupDetail.data.group_profile.file_name !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.file_name : "-",
-
-                                file_type: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.file_type !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.file_type : "-",
-
-                                public_id: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.public_id !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.public_id : "-",
-
-                                resource_type: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.resource_type !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.resource_type : "-",
-
-                                url: groupProfile.showGroupDetail.data && 
-                                groupProfile.showGroupDetail.data.group_profile.url !== "-" ?
-                                groupProfile.showGroupDetail.data.group_profile.url : "-"
-                            },
+                            group_profile_picture: groupProfile.showGroupDetail.data ?
+                            groupProfile.showGroupDetail.data.group_profile_picture : "",
+                            
                             group_name: groupProfile.showGroupDetail.data ? 
                             groupProfile.showGroupDetail.data.group_name : "-",
 
                             isLoading: groupProfile.showGroupDetail.isLoading,
-                            groupOwnerId: groupOwnerId
+                            isOwnData: groupMember.isGroupOwner.data ? groupMember.isGroupOwner.data : false,
                         }} 
                         
                         isProcessing={groupChat.isProcessing || groupMember.isProcessing || groupProfile.isProcessing}
