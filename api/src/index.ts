@@ -3,15 +3,15 @@ import express from "express";
 import { Request, Response } from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import userProfileRouters from "./users/user.router";
-import userChatsRouters from "./user-chats/user-chat.router";
-import chatBotRouters from "./chatbots/chatbot.router";
-import groupRouters from "./groups/group.router";
-import groupChatsRouters from "./group-chats/group-chat.router";
-import groupMemberRouters from "./group-members/group-member.router";
+import userProfileRouters from "./users/user.router.js";
+import userChatsRouters from "./user-chats/user-chat.router.js";
+import chatBotRouters from "./chatbots/chatbot.router.js";
+import groupRouters from "./groups/group.router.js";
+import groupChatsRouters from "./group-chats/group-chat.router.js";
+import groupMemberRouters from "./group-members/group-member.router.js";
 import { toNodeHandler } from "better-auth/node";
-import authService from "./auths/auth.service";
-import errorMiddleware from "./errors/error.middleware";
+import authService from "./auths/auth.service.js";
+import errorMiddleware from "./errors/error.middleware.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -28,7 +28,8 @@ app.use(cors({
     credentials: true,
     origin: [
         "http://localhost:3000",
-        "http://localhost:5173"
+        "http://localhost:5173",
+        "https://chit-chat-be.vercel.app"
     ]
 }));
 app.all("/api/auth/*splat", toNodeHandler(authService.betterAuthConfig));

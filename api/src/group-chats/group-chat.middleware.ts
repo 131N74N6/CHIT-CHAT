@@ -1,6 +1,6 @@
 import { Request } from "express";
 import multer from "multer";
-import { ChitChatApiError } from "../errors/error.service";
+import { ChitChatApiError } from "../errors/error.service.js";
 
 class GroupChatMiddleware {
     acceptedFileType = ["application", "image", "video"];

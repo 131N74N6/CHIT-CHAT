@@ -1,7 +1,7 @@
-import { TGroup } from "./group.model";
-import { ChitChatApiError } from "../errors/error.service";
-import groupRepository from "./group.repository";
-import uploadToCloudinary from "../cloudinary/cloudinary.service";
+import { TGroup } from "./group.model.js";
+import { ChitChatApiError } from "../errors/error.service.js";
+import groupRepository from "./group.repository.js";
+import uploadToCloudinary from "../cloudinary/cloudinary.service.js";
 import { v2 } from "cloudinary";
 
 class GroupService {

@@ -1,8 +1,8 @@
-import { TUserData } from "../auths/auth.model";
-import firebaseCollections from "../database/firebase.collection";
-import firebaseHelpers from "../database/firebase.helper";
-import { ChitChatApiError } from "../errors/error.service";
-import { TChatBot } from "./chatbot.model";
+import { TUserData } from "../auths/auth.model.js";
+import firebaseCollections from "../database/firebase.collection.js";
+import firebaseHelpers from "../database/firebase.helper.js";
+import { ChitChatApiError } from "../errors/error.service.js";
+import { TChatBot } from "./chatbot.model.js";
 
 class ChatBotRepository {
     async deleteAllMessages(user_id: string) {

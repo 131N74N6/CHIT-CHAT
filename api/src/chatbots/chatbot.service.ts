@@ -1,6 +1,6 @@
-import { processQuestion } from "../open-router/open-router.service";
-import { TChatBot } from "./chatbot.model";
-import chatBotRepository from "./chatbot.repository";
+import { processQuestion } from "../open-router/open-router.service.js";
+import { TChatBot } from "./chatbot.model.js";
+import chatBotRepository from "./chatbot.repository.js";
 
 class ChatBotService {
     async deleteAllMessages(user_id: string) {

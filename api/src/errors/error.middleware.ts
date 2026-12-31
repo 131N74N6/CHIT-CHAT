@@ -1,6 +1,6 @@
 import { ErrorRequestHandler, RequestHandler } from "express";
 import { ZodError } from "zod";
-import { ChitChatApiError, formatZodError } from "./error.service";
+import { ChitChatApiError, formatZodError } from "./error.service.js";
 
 class ErrorMiddleware {
     handler: ErrorRequestHandler = (error, _req, res, next) => {

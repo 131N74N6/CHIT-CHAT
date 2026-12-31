@@ -1,9 +1,9 @@
-import firebaseCollections from "../database/firebase.collection";
-import firebaseHelpers from "../database/firebase.helper";
-import { ChitChatApiError } from "../errors/error.service";
-import { TGroupMember } from "./group-member.model";
-import { TUserData } from "../auths/auth.model";
-import { TGroup } from "../groups/group.model";
+import firebaseCollections from "../database/firebase.collection.js";
+import firebaseHelpers from "../database/firebase.helper.js";
+import { ChitChatApiError } from "../errors/error.service.js";
+import { TGroupMember } from "./group-member.model.js";
+import { TUserData } from "../auths/auth.model.js";
+import { TGroup } from "../groups/group.model.js";
 import { Filter } from "firebase-admin/firestore";
 
 class GroupMemberRepository {

@@ -1,5 +1,5 @@
 import z from "zod";
-import groupChatMiddleware from "./group-chat.middleware";
+import groupChatMiddleware from "./group-chat.middleware.js";
 
 export const groupChatSchema = z.object({
     changeResult: z.object({

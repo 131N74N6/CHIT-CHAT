@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { fromNodeHeaders } from "better-auth/node";
-import authService from "./auth.service";
-import { ChitChatApiError } from "../errors/error.service";
+import authService from "./auth.service.js";
+import { ChitChatApiError } from "../errors/error.service.js";
 
 declare global {
     namespace Express {

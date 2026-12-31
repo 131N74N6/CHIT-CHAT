@@ -1,5 +1,5 @@
-import db from "./firebase.connection";
-import { TBulkDelete, TBulkUpdates, TDataSnap, TDbCollection } from "./firebase.model";
+import db from "./firebase.connection.js";
+import { TBulkDelete, TBulkUpdates, TDataSnap, TDbCollection } from "./firebase.model.js";
 
 class FirebaseHelpers {
     async bulkDelete(props: TBulkDelete) {

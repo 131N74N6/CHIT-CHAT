@@ -1,9 +1,9 @@
 import { FieldValue } from "firebase-admin/firestore";
-import firebaseCollections from "../database/firebase.collection";
-import firebaseHelpers from "../database/firebase.helper";
-import { ChitChatApiError } from "../errors/error.service";
-import { TGroupChat } from "./group-chat.model";
-import { TGroupMember } from "../group-members/group-member.model";
+import firebaseCollections from "../database/firebase.collection.js";
+import firebaseHelpers from "../database/firebase.helper.js";
+import { ChitChatApiError } from "../errors/error.service.js";
+import { TGroupChat } from "./group-chat.model.js";
+import { TGroupMember } from "../group-members/group-member.model.js";
 
 class GroupChatRepository {
     async changeChosenMessage(props: TGroupChat["schema"]["changeResult"]) {

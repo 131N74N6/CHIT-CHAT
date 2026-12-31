@@ -1,8 +1,8 @@
-import { ChitChatApiError } from "../errors/error.service";
-import userRepository from "./user.repository";
+import { ChitChatApiError } from "../errors/error.service.js";
+import userRepository from "./user.repository.js";
 import { v2 } from "cloudinary";
-import { TUser } from "./user.model";
-import uploadToCloudinary from "../cloudinary/cloudinary.service";
+import { TUser } from "./user.model.js";
+import uploadToCloudinary from "../cloudinary/cloudinary.service.js";
 
 class UserService {
     async changeUser(props: TUser["changeRaw"]) {

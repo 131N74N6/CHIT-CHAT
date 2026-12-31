@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import userChatService from "./user-chat.service";
-import { requireParam, requireUser } from "../auths/auth.middleware";
-import { userChatSchema } from "./user-chat.model";
+import userChatService from "./user-chat.service.js";
+import { requireParam, requireUser } from "../auths/auth.middleware.js";
+import { userChatSchema } from "./user-chat.model.js";
 
 class UserChatController {
     async changeMessage(req: Request, res: Response) {

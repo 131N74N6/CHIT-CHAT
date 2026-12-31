@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import db from "../database/firebase.connection";
+import db from "../database/firebase.connection.js";
 import { firestoreAdapter } from "better-auth-firestore";
 
 class AuthService {
@@ -9,7 +9,8 @@ class AuthService {
         secret: process.env.BETTER_AUTH_SECRET!,
         trustedOrigins: [
             "http://localhost:3000",
-            "http://localhost:5173"
+            "http://localhost:5173",
+            "https://chit-chat-be.vercel.app"
         ],
 
         advanced: {

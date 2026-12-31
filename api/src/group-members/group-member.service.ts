@@ -1,6 +1,6 @@
-import { ChitChatApiError } from "../errors/error.service";
-import { TGroupMember } from "./group-member.model";
-import groupMemberRepository from "./group-member.repository";
+import { ChitChatApiError } from "../errors/error.service.js";
+import { TGroupMember } from "./group-member.model.js";
+import groupMemberRepository from "./group-member.repository.js";
 
 class GroupMemberService {
     async isGroupOwner(props: Pick<TGroupMember["schema"]["filtered"], "group_id" | "user_id">) {

@@ -1,8 +1,8 @@
-import firebaseHelper from "../database/firebase.helper";
+import firebaseHelper from "../database/firebase.helper.js";
 import { FieldValue } from "firebase-admin/firestore";
-import { ChitChatApiError } from "../errors/error.service";
-import { TUserChat } from "./user-chat.model";
-import firebaseCollections from "../database/firebase.collection";
+import { ChitChatApiError } from "../errors/error.service.js";
+import { TUserChat } from "./user-chat.model.js";
+import firebaseCollections from "../database/firebase.collection.js";
 
 class UserChatRepository {
     async changeMessage(props: TUserChat["schema"]["changeResult"]) {

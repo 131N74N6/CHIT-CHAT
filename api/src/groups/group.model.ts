@@ -1,5 +1,5 @@
 import z from "zod";
-import groupMiddleware from "./group.middleware";
+import groupMiddleware from "./group.middleware.js";
 
 export const groupSchema = z.object({
     addRaw: z.object({

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { requireParam, requireUser } from "../auths/auth.middleware";
-import groupChatService from "./group-chat.service";
-import { groupChatSchema } from "./group-chat.model";
+import { requireParam, requireUser } from "../auths/auth.middleware.js";
+import groupChatService from "./group-chat.service.js";
+import { groupChatSchema } from "./group-chat.model.js";
 
 class GroupChatController {
     async changeChosenMessage(req: Request, res: Response) {

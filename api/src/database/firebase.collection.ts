@@ -1,4 +1,4 @@
-import db from "./firebase.connection";
+import db from "./firebase.connection.js";
 
 class FirebaseCollections {
     accounts = db.collection("accounts");

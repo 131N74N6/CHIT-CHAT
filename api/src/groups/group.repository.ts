@@ -1,11 +1,11 @@
 import { Filter } from "firebase-admin/firestore";
-import { TUserData } from "../auths/auth.model";
-import firebaseCollections from "../database/firebase.collection";
-import firebaseHelpers from "../database/firebase.helper";
-import { ChitChatApiError } from "../errors/error.service";
-import { TGroupChat } from "../group-chats/group-chat.model";
-import { TGroupMember } from "../group-members/group-member.model";
-import { TGroup } from "./group.model";
+import { TUserData } from "../auths/auth.model.js";
+import firebaseCollections from "../database/firebase.collection.js";
+import firebaseHelpers from "../database/firebase.helper.js";
+import { ChitChatApiError } from "../errors/error.service.js";
+import { TGroupChat } from "../group-chats/group-chat.model.js";
+import { TGroupMember } from "../group-members/group-member.model.js";
+import { TGroup } from "./group.model.js";
 
 class GroupRepository {
     async changeGroup(props: TGroup["schema"]["changeResult"]) {

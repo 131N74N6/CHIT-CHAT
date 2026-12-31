@@ -1,12 +1,12 @@
 import { Filter } from "firebase-admin/firestore";
-import { TUserData } from "../auths/auth.model";
-import firebaseCollections from "../database/firebase.collection";
-import firebaseHelpers from "../database/firebase.helper";
-import { ChitChatApiError } from "../errors/error.service";
-import { TUser } from "./user.model";
-import { TUserChat } from "../user-chats/user-chat.model";
-import { TGroupChat } from "../group-chats/group-chat.model";
-import { TGroup } from "../groups/group.model";
+import { TUserData } from "../auths/auth.model.js";
+import firebaseCollections from "../database/firebase.collection.js";
+import firebaseHelpers from "../database/firebase.helper.js";
+import { ChitChatApiError } from "../errors/error.service.js";
+import { TUser } from "./user.model.js";
+import { TUserChat } from "../user-chats/user-chat.model.js";
+import { TGroupChat } from "../group-chats/group-chat.model.js";
+import { TGroup } from "../groups/group.model.js";
 
 class UserRepository {
     async changeUser(props: TUser["changeResult"]) {

@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { authMiddleware } from "../auths/auth.middleware";
-import groupChatController from "./group-chat.controller";
-import groupChatMiddleware from "./group-chat.middleware";
+import { authMiddleware } from "../auths/auth.middleware.js";
+import groupChatController from "./group-chat.controller.js";
+import groupChatMiddleware from "./group-chat.middleware.js";
 
 const groupChatsRouters = Router();
 

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { requireParam, requireUser } from "../auths/auth.middleware";
-import { groupMemberSchema } from "./group-member.model";
-import groupMemberService from "./group-member.service";
+import { requireParam, requireUser } from "../auths/auth.middleware.js";
+import { groupMemberSchema } from "./group-member.model.js";
+import groupMemberService from "./group-member.service.js";
 
 class GroupMemberController {
     async isGroupOwner(req: Request, res: Response) {

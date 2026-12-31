@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import chatBotService from "./chatbot.service";
-import { chatBotSchema } from "./chatbot.model";
-import { requireUser } from "../auths/auth.middleware";
+import chatBotService from "./chatbot.service.js";
+import { chatBotSchema } from "./chatbot.model.js";
+import { requireUser } from "../auths/auth.middleware.js";
 
 class ChatBotController {
     async deleteAllMessages(req: Request, res: Response) {

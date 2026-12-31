@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
-import userService from "./user.service";
-import { userSchema } from "./user.model";
+import userService from "./user.service.js";
+import { userSchema } from "./user.model.js";
 import { getAuth } from "firebase-admin/auth";
-import { requireParam, requireUser } from "../auths/auth.middleware";
+import { requireParam, requireUser } from "../auths/auth.middleware.js";
 
 class UserController {
     async changeUser(req: Request, res: Response) {

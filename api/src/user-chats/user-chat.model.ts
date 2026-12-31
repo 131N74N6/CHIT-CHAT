@@ -1,5 +1,5 @@
 import z from "zod";
-import userChatMiddleware from "./user-chat.middleware";
+import userChatMiddleware from "./user-chat.middleware.js";
 
 export const userChatSchema = z.object({
     addRaw: z.object({

@@ -1,6 +1,6 @@
 import { Router } from "express";
-import groupMemberController from "./group-member.controller";
-import { authMiddleware } from "../auths/auth.middleware";
+import groupMemberController from "./group-member.controller.js";
+import { authMiddleware } from "../auths/auth.middleware.js";
 
 const groupMemberRouters = Router();
 

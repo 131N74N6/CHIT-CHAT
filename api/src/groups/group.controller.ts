@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import groupService from "./group.service";
-import { requireParam, requireUser } from "../auths/auth.middleware";
-import { groupSchema } from "./group.model";
+import groupService from "./group.service.js";
+import { requireParam, requireUser } from "../auths/auth.middleware.js";
+import { groupSchema } from "./group.model.js";
 
 class GroupController {
     async changeGroup(req: Request, res: Response) {

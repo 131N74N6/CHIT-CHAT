@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { authMiddleware } from "../auths/auth.middleware";
-import userChatController from "./user-chat.controller";
-import userChatMiddleware from "./user-chat.middleware";
+import { authMiddleware } from "../auths/auth.middleware.js";
+import userChatController from "./user-chat.controller.js";
+import userChatMiddleware from "./user-chat.middleware.js";
 
 const userChatsRouters = Router();
 

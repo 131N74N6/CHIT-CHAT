@@ -17,10 +17,15 @@
   "engines": {
     "node": "26.x"
   },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    }
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "@openrouter/sdk": "^0.13.31",
     "better-auth": "^1.7.32",

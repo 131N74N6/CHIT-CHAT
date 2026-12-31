@@ -1,9 +1,9 @@
-import { TUserChat } from "./user-chat.model";
-import userChatRepository from "./user-chat.repository";
-import { ChitChatApiError } from "../errors/error.service";
-import uploadToCloudinary from "../cloudinary/cloudinary.service";
+import { TUserChat } from "./user-chat.model.js";
+import userChatRepository from "./user-chat.repository.js";
+import { ChitChatApiError } from "../errors/error.service.js";
+import uploadToCloudinary from "../cloudinary/cloudinary.service.js";
 import { v2 } from "cloudinary";
-import { CloudinaryUploadResult } from "../cloudinary/cloudinary.model";
+import { CloudinaryUploadResult } from "../cloudinary/cloudinary.model.js";
 
 class UserChatService {
     async changeMessage(props: TUserChat["schema"]["changeResult"]) {

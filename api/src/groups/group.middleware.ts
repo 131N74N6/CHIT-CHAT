@@ -1,6 +1,6 @@
 import multer from "multer";
 import { Request } from "express";
-import { ChitChatApiError } from "../errors/error.service";
+import { ChitChatApiError } from "../errors/error.service.js";
 
 class GroupMiddleware {
     maxFileSize = (6 * 1024 * 1024);

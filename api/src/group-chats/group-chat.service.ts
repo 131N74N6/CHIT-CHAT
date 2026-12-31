@@ -1,9 +1,9 @@
-import { TGroupChat } from "./group-chat.model";
-import groupChatRepository from "./group-chat.repository";
-import { ChitChatApiError } from "../errors/error.service";
+import { TGroupChat } from "./group-chat.model.js";
+import groupChatRepository from "./group-chat.repository.js";
+import { ChitChatApiError } from "../errors/error.service.js";
 import { v2 } from "cloudinary";
-import uploadToCloudinary from "../cloudinary/cloudinary.service";
-import { CloudinaryUploadResult } from "../cloudinary/cloudinary.model";
+import uploadToCloudinary from "../cloudinary/cloudinary.service.js";
+import { CloudinaryUploadResult } from "../cloudinary/cloudinary.model.js";
 
 class GroupChatService {
     async changeChosenMessage(props: TGroupChat["schema"]["changeResult"]) {

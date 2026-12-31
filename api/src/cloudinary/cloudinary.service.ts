@@ -1,6 +1,6 @@
 import { v2 } from "cloudinary";
 import { Readable } from "stream";
-import { CloudinaryUploadOption, CloudinaryUploadResult } from "./cloudinary.model";
+import { CloudinaryUploadOption, CloudinaryUploadResult } from "./cloudinary.model.js";
 
 export default async function uploadTOCloudinary(props: CloudinaryUploadOption): Promise<CloudinaryUploadResult> {
     return new Promise((resolve, reject) => {
