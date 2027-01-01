@@ -1,4 +1,4 @@
-import { Filter } from "firebase-admin/firestore";
+import { Filter, Query } from "firebase-admin/firestore";
 import { TUserData } from "../auths/auth.model.js";
 import firebaseCollections from "../database/firebase.collection.js";
 import firebaseHelpers from "../database/firebase.helper.js";
@@ -167,7 +167,7 @@ class UserRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        let query: FirebaseFirestore.Query = firebaseCollections.users
+        let query: Query = firebaseCollections.users
         .where("id", "not-in", [props.id.trim()]);
 
         if (props.name && props.name.trim() !== "") {

@@ -4,7 +4,7 @@ import { ChitChatApiError } from "../errors/error.service.js";
 import { TGroupMember } from "./group-member.model.js";
 import { TUserData } from "../auths/auth.model.js";
 import { TGroup } from "../groups/group.model.js";
-import { Filter } from "firebase-admin/firestore";
+import { Filter, Query } from "firebase-admin/firestore";
 
 class GroupMemberRepository {
     async isGroupOwner(props: Pick<TGroupMember["schema"]["filtered"], "group_id" | "user_id">) {
@@ -17,8 +17,7 @@ class GroupMemberRepository {
         const group = groupSnap.data() as TGroup["schema"]["data"];
         if (!group) throw new ChitChatApiError(404, "failed to get group");
 
-        const isOwner = group.group_owner_id === props.user_id.trim();
-        return isOwner;
+        return group.group_owner_id === props.user_id.trim();
     }
 
     async joinGroup(props: Pick<TGroupMember["schema"]["filtered"], "group_id" | "user_id">) {
@@ -39,6 +38,18 @@ class GroupMemberRepository {
 
         const group = groupSnap.data();
         if (!group) throw new ChitChatApiError(404, "failed to get group");
+
+        const existingMember = await firebaseCollections.group_members
+        .where(Filter.and(
+            Filter.where("group_id", "==", props.group_id.trim()),
+            Filter.where("user_id", "==", props.user_id.trim())
+        ))
+        .limit(1)
+        .get();
+
+        if (!existingMember.empty) {
+            throw new ChitChatApiError(409, "you are already a member of this group");
+        }
 
         const groupMemberRef = firebaseHelpers.collectionRef(firebaseCollections.group_members);
         await groupMemberRef.set(firebaseHelpers.compact({
@@ -62,9 +73,9 @@ class GroupMemberRepository {
         ))
         .get();
 
-        if (members.empty) return;
+        if (members.empty) throw new ChitChatApiError(404, "member not found");
 
-        await members.docs[0].ref.delete();
+        await Promise.all(members.docs.map((doc) => doc.ref.delete()));
     }
 
     async leftGroup(props: Pick<TGroupMember["schema"]["filtered"], "group_id" | "user_id">) {
@@ -75,9 +86,9 @@ class GroupMemberRepository {
         ))
         .get();
 
-        if (members.empty) return;
+        if (members.empty) throw new ChitChatApiError(404, "you are not a member of this group");
 
-        await members.docs[0].ref.delete();
+        await Promise.all(members.docs.map((doc) => doc.ref.delete()));
     }
 
     async showAllMembers(props: Omit<TGroupMember["schema"]["filtered"], "id" | "user_id">) {
@@ -85,7 +96,7 @@ class GroupMemberRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        let query: FirebaseFirestore.Query = firebaseCollections.group_members
+        let query: Query = firebaseCollections.group_members
         .where("group_id", "==", props.group_id.trim());
 
         if (props.username && props.username.trim() !== "") {
