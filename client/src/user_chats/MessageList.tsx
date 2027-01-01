@@ -101,7 +101,7 @@ export default function MessageList(props: IUserMessageList) {
                     return (
                         <MessageBubble 
                             chat={chat} 
-                            key={chat._id}
+                            key={chat.id}
                             isProcessing={props.isProcessing} 
                             own={currentUserId === chat.sender_id}
                         />

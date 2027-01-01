@@ -19,11 +19,11 @@ export default function MessageBubble(props: IUserMessageData) {
     const setShowUserChatFilesPopUp = useUserChatStore((state) => state.setShowUserChatFilesPopUp);
     const setShowUserProfilePopUp = useUserStore((state) => state.setShowUserProfilePopUp);
 
-    const isSelected = chosenMessageIds.includes(props.chat._id);
+    const isSelected = chosenMessageIds.includes(props.chat.id);
 
     const seeUserChatFiles = () => {
         setShowUserMedia(false);
-        setChosenMessageId(props.chat._id);
+        setChosenMessageId(props.chat.id);
         setShowUserChatPopUp(false);
         setShowUserChatFilesPopUp(true);
         setShowUserProfilePopUp(false);
@@ -31,7 +31,7 @@ export default function MessageBubble(props: IUserMessageData) {
 
     const selectMessage = () => {
         if (!selectMode) return;
-        setChosenMessageIds(props.chat._id);
+        setChosenMessageIds(props.chat.id);
         if (props.own) {
             setChosenMessage(props.chat);
         } else {

@@ -66,7 +66,7 @@ export default function UserProfilePopUp(props: IUserProfilePopUp) {
                     </div>
                     <div className="flex justify-center">
                         <div className="w-20 h-20 rounded-full">
-                            {props.image_public_id && props.image_public_id !== "-" ? (
+                            {props.image && props.image !== "-" ? (
                                 <div className="w-full h-full rounded-full">
                                     <img
                                         alt={props.image_public_id}
@@ -88,7 +88,7 @@ export default function UserProfilePopUp(props: IUserProfilePopUp) {
                         <div className="flex flex-col gap-1.5">
                             <div className="text-[1rem] font-medium text-gray-800">User ID</div>
                             <div className="text-[1rem] font-medium text-gray-800">
-                                {props._id}
+                                {props.id}
                             </div>
                         </div>
                         <div className="flex flex-col gap-1.5">

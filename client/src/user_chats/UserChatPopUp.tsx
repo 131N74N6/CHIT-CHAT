@@ -54,7 +54,7 @@ export default function UserChatPopUp(props: IUserChatPopUp) {
                 return;
             }
             
-            props.userChat.changeMessageMt.mutate(chosenMessage._id);
+            props.userChat.changeMessageMt.mutate(chosenMessage.id);
             return
         }
 
@@ -105,8 +105,8 @@ export default function UserChatPopUp(props: IUserChatPopUp) {
                     >
                         {props.userProfile.image_public_id && 
                         props.userProfile.image_public_id !== "-" && 
-                        props.userProfile.image_public_id && 
-                        props.userProfile.image_public_id !== "-" ? (
+                        props.userProfile.image && 
+                        props.userProfile.image !== "-" ? (
                             <div className="w-8 h-8 rounded-full">
                                 <img
                                     className="w-full h-full object-cover rounded-full"
