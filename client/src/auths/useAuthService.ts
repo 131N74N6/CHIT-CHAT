@@ -52,12 +52,12 @@ export default function useAuthService() {
     const getCurrentUser = useQuery({
         queryKey: ["current-user"],
         queryFn: async () => {
-            const [sessionResponse, meResponse] = await Promise.all([
-                betterAuthClient.getSession(),
-                apiRequest<UserDetail>("/api/v1/users/me", { method: "GET" }),
-            ]);
+            const sessionResponse = await betterAuthClient.getSession();
+            const session = sessionResponse.data;
+            if (!session?.user?.id) return null;
 
-            if (sessionResponse.error || !meResponse.data) return null;
+            const meResponse = await apiRequest<UserDetail>("/api/v1/users/me", { method: "GET" });
+            if (sessionResponse.error || !meResponse.data || !meResponse.data.id) return null;
 
             const user = meResponse.data;
 
