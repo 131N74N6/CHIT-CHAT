@@ -10,7 +10,8 @@ class AuthService {
         trustedOrigins: [
             "http://localhost:3000",
             "http://localhost:5173",
-            "https://chit-chat-be.vercel.app"
+            "https://chit-chat-be.vercel.app",
+            "https://chit-chat-lovat-ten.vercel.app"
         ],
 
         advanced: {

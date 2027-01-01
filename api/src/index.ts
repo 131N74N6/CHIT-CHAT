@@ -30,6 +30,7 @@ app.use(cors({
         "http://localhost:3000",
         "http://localhost:5173",
         "https://chit-chat-be.vercel.app",
+        "https://chit-chat-lovat-ten.vercel.app"
     ]
 }));
 app.all("/api/auth/*splat", toNodeHandler(authService.betterAuthConfig));
