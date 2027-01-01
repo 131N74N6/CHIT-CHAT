@@ -153,7 +153,7 @@ class UserChatService {
                 try {
                     selectedFile = await uploadToCloudinary({
                         file_buffer: file.buffer,
-                        folder_name: "blog_chat_media",
+                        folder_name: "chit_chat_user_chat_media",
                         file_type: file.mimetype,
                         original_name: file.originalname
                     });

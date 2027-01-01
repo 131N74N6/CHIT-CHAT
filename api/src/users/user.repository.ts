@@ -117,6 +117,14 @@ class UserRepository {
         ]);
     }
 
+    async deleteYourGroups(id: string) {
+        const groups = await firebaseCollections.groups
+        .where("group_owner_id", "==", id.trim())
+        .get();
+
+        await Promise.all(groups.docs.map((doc) => doc.ref.delete()));
+    }
+
     async findUserById(id: string) {
         const userSnap = await firebaseCollections.users
         .doc(id.trim())
@@ -160,6 +168,14 @@ class UserRepository {
         return userChat.docs
         .map((doc) => firebaseHelpers.toDoc<TUserChat["schema"]["data"]>(doc))
         .map((doc) => ({ files: doc.files ?? [] }));
+    }
+
+    async leftGroup(group_id: string) {
+        const groups = await firebaseCollections.group_members
+        .where("group_id", "==", group_id.trim())
+        .get();
+
+        await Promise.all(groups.docs.map((doc) => doc.ref.delete()));
     }
 
     async showAllUsers(props: TUser["filtered"]) {
@@ -206,7 +222,7 @@ class UserRepository {
         return {
             id: detail.id,
             address: detail.address,
-            createdAt: detail.createdAt,
+            createdAt: user.createdAt ? user.createdAt.toDate() : new Date(),
             description: detail.description,
             gender: detail.gender, 
             image: detail.image,

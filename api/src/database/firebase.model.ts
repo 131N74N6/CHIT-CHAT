@@ -9,5 +9,4 @@ export type TBulkUpdates = {
     filters: Array<[string, FirebaseFirestore.WhereFilterOp, any]>;
 }
 
-export type TDbCollection = FirebaseFirestore.CollectionReference<FirebaseFirestore.DocumentData, FirebaseFirestore.DocumentData>;
 export type TDataSnap = FirebaseFirestore.DocumentSnapshot | FirebaseFirestore.QueryDocumentSnapshot;

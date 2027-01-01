@@ -24,7 +24,6 @@ class ChatBotRepository {
     }
     
     async sendAnswerToUser(props: TChatBot["showAnswer"]) {
-        const chatBotRef = firebaseHelpers.collectionRef(firebaseCollections.chatbots);
         const userSnap = await firebaseCollections.users
         .doc(props.user_id.trim())
         .get();
@@ -34,9 +33,9 @@ class ChatBotRepository {
         const user = userSnap.data();
         if (!user) throw new ChitChatApiError(404, "failed to get user");
 
-        await chatBotRef.set({
-            id: chatBotRef.id,
-            created_at: new Date(),
+        await firebaseCollections.chatbotRef.set({
+            id: firebaseCollections.chatbotRef.id,
+            created_at: new Date().toISOString(),
             role: "ai/bot",
             answer: props.answer,
             user_id: (user as TUserData).id.trim(),
@@ -45,7 +44,6 @@ class ChatBotRepository {
     }
     
     async sendQuestion(props: TChatBot["addQuestion"]) {
-        const chatBotRef = firebaseHelpers.collectionRef(firebaseCollections.chatbots);
         const userSnap = await firebaseCollections.users
         .doc(props.user_id.trim())
         .get();
@@ -55,15 +53,18 @@ class ChatBotRepository {
         const user = userSnap.data();
         if (!user) throw new ChitChatApiError(404, "failed to get user");
 
-        await chatBotRef.set({
-            id: chatBotRef.id,
-            created_at: new Date(),
+        await firebaseCollections.chatbotRef.set({
+            id: firebaseCollections.chatbotRef.id,
+            created_at: new Date().toISOString(),
             question: props.question.trim(),
             role: "user/human",
             user_id: (user as TUserData).id.trim()
         });
 
-        return { question: props.question.trim(), question_id: chatBotRef.id }
+        return { 
+            question: props.question.trim(), 
+            question_id: firebaseCollections.chatbotRef.id 
+        }
     }
 
     async showAllChatBotResults(props: TChatBot["filtered"]) {

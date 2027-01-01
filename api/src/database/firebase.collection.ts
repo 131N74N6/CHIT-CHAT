@@ -9,6 +9,14 @@ class FirebaseCollections {
     sessions = db.collection("sessions");
     users = db.collection("users");
     user_chats = db.collection("user_chats");
+
+    chatbotRef = this.chatbots.doc();
+    groupRef = this.groups.doc();
+    groupChatRef = this.group_chats.doc();
+    groupMemberRef = this.group_members.doc();
+    sessionRef = this.sessions.doc();
+    userRef = this.users.doc();
+    userChatRef = this.user_chats.doc();
 }
 
 const firebaseCollections = new FirebaseCollections();

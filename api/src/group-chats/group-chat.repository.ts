@@ -11,7 +11,7 @@ class GroupChatRepository {
         .doc(props.id.trim())
         .update(firebaseHelpers.compact({ 
             message: props.message.trim(), 
-            updated_at: new Date() 
+            updated_at: new Date().toISOString() 
         }));
     }
 
@@ -128,10 +128,9 @@ class GroupChatRepository {
         const user = userSnap.data();
         if (!user) throw new ChitChatApiError(404, "failed to get user");
 
-        const groupChatRef = firebaseHelpers.collectionRef(firebaseCollections.group_chats);
-        await groupChatRef.set(firebaseHelpers.compact({
-            id: groupChatRef.id.trim(),
-            created_at: new Date(),
+        await firebaseCollections.groupChatRef.set(firebaseHelpers.compact({
+            id: firebaseCollections.groupChatRef.id.trim(),
+            created_at: new Date().toISOString(),
             files: props.files,
             files_total: props.files ? props.files.length : 0,
             group_id: group.id.trim(),
@@ -140,7 +139,7 @@ class GroupChatRepository {
             sender_id: user.id.trim(),
             sender_name: user.name.trim(),
             message: props.message.trim(),
-            updated_at: new Date()
+            updated_at: new Date().toISOString()
         }));
     }
 

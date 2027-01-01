@@ -90,20 +90,19 @@ class UserService {
                 })
             );
         }
-
+        
+        if (yourGroupProfiles && yourGroupProfiles.length > 0) {
+            for (const yourGroupProfile of yourGroupProfiles) {
+                if (yourGroupProfile.id === id.trim()) {
+                    operations.push(userRepository.deleteYourGroups(id.trim()));
+                } else {
+                    operations.push(userRepository.leftGroup(yourGroupProfile.id.trim()));
+                }
+            }
+        }
+        
         if (operations.length > 0) await Promise.all(operations);
-        
-        // if (yourGroupProfiles && yourGroupProfiles.length > 0) {
-        //     for (const yourGroupProfile of yourGroupProfiles) {
-        //         if (yourGroupProfile.id === id.trim()) {
-        //             await userRepository.deleteYourGroups(userId);
-        //             groupProfileWebSocket.broadcast("group-profile:deleted");
-        //         } else {
-        //             await userRepository.leftGroup(groupId);
-        //         }
-        //     }
-        // }
-        
+
         await userRepository.deleteUser(id);
     }
 
@@ -135,7 +134,7 @@ class UserService {
             return await uploadToCloudinary({
                 file_buffer: file.buffer,
                 file_type: file.mimetype,
-                folder_name: "group_profile",
+                folder_name: "chit_chat_users",
                 original_name: file.originalname
             });
         } catch {

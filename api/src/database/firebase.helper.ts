@@ -1,5 +1,5 @@
 import db from "./firebase.connection.js";
-import { TBulkDelete, TBulkUpdates, TDataSnap, TDbCollection } from "./firebase.model.js";
+import { TBulkDelete, TBulkUpdates, TDataSnap } from "./firebase.model.js";
 
 class FirebaseHelpers {
     async bulkDelete(props: TBulkDelete) {
@@ -49,11 +49,6 @@ class FirebaseHelpers {
         const result = [];
         for (let i = 0; i < data.length; i += total) result.push(data.slice(i, i + total));
         return result;
-    }
-
-    collectionRef(collection: TDbCollection) {
-        const collectionRef = collection.doc();
-        return collectionRef;
     }
 
     toDoc<S>(snap: TDataSnap) {

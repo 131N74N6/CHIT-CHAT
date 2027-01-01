@@ -51,10 +51,9 @@ class GroupMemberRepository {
             throw new ChitChatApiError(409, "you are already a member of this group");
         }
 
-        const groupMemberRef = firebaseHelpers.collectionRef(firebaseCollections.group_members);
-        await groupMemberRef.set(firebaseHelpers.compact({
-            id: groupMemberRef.id,
-            created_at: new Date(),
+        await firebaseCollections.groupMemberRef.set(firebaseHelpers.compact({
+            id: firebaseCollections.groupMemberRef.id,
+            created_at: new Date().toISOString(),
             group_id: (group as TGroup["schema"]["data"]).id.trim(),
             group_name: (group as TGroup["schema"]["data"]).group_name.trim(),
             group_profile_picture: (group as TGroup["schema"]["data"]).group_profile_picture?.url.trim(),

@@ -6,6 +6,8 @@ import { firebaseAuth } from "./firebase_config";
 import { apiRequest } from "../cores/api_core";
 import { useQuery } from "@tanstack/react-query";
 
+let signInFlight: Promise<unknown> | null = null;
+
 export default function useFirebaseAuth() {
     const authReady = useFirebaseAuthStore((state) => state.authReady);
     const setAuthReady = useFirebaseAuthStore((state) => state.setAuthReady);
@@ -21,39 +23,46 @@ export default function useFirebaseAuth() {
             setAuthReady(true);
         });
 
-        return () => unsub();
-    }, []);
+        return unsub;
+    }, [setAuthReady, setFirebaseUser]);
+
+    const getSessionToken = useQuery({
+        enabled: !!currentUserId,
+        queryFn: async () => {
+            const endpoint = "/api/v1/users/session";
+            const response = await apiRequest<string>(endpoint, { method: "GET" });
+            return response.data;
+        },
+        queryKey: [`user-session-token-${currentUserId}`],
+        retry: 3,
+        retryDelay: 1000,
+    });
 
     useEffect(() => {
-        if (!authReady) return;
-        if (!currentUserId) {
-            if (firebaseAuth.currentUser) signOut(firebaseAuth).catch(() => {});
-        }
-
+        const token = getSessionToken.data;
+        if (!token) return;
         if (firebaseAuth.currentUser && firebaseAuth.currentUser.uid === currentUserId) return;
 
-        let canceled = false;
+        if (!signInFlight) {
+            signInFlight = signInWithCustomToken(firebaseAuth, token)
+            .catch((error) => {
+                console.error("[firebase-auth] signInWithCustomToken:", error?.code, error?.message);
+            })
+            .finally(() => { signInFlight = null; });
+        }
+    }, [currentUserId, getSessionToken.data]);
 
-        (async () => {
-            const getSessionToken = useQuery({
-                enabled: !!currentUserId,
-                queryFn: async () => {
-                    const endpoint = "/api/v1/users/session";
-                    const response = await apiRequest<string>(endpoint, { method: "GET" });
-                    return response.data;
-                },
-                queryKey: [`user-session-token-${currentUserId}`],
-                retry: 3,
-                retryDelay: 1000,
-            });
-
-            if (canceled) return;
-            if (firebaseAuth.currentUser && firebaseAuth.currentUser.uid === currentUserId) return;
-            if (getSessionToken.data) await signInWithCustomToken(firebaseAuth, getSessionToken.data);
-        });
-
-        return () => { canceled = true }
+    useEffect(() => {
+        if (authReady && !currentUserId && firebaseAuth.currentUser) {
+            signOut(firebaseAuth).catch(() => {});
+        }
     }, [authReady, currentUserId]);
+
+    useEffect(() => {
+        if (getSessionToken.error) {
+            console.error("[firebase-auth] gagal ambil custom token:", getSessionToken.error.message);
+        }
+    }, [getSessionToken.error]);
 
     return { authReady, firebaseUser };
 }

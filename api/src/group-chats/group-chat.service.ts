@@ -203,7 +203,7 @@ class GroupChatService {
                 try {
                     selectedFile = await uploadToCloudinary({
                         file_buffer: file.buffer,
-                        folder_name: "chat_media",
+                        folder_name: "chit_chat_group_chat_media",
                         file_type: file.mimetype,
                         original_name: file.originalname,
                     });

@@ -145,7 +145,7 @@ class GroupService {
             return await uploadToCloudinary({
                 file_buffer: file.buffer,
                 file_type: file.mimetype,
-                folder_name: "group_profile",
+                folder_name: "chit_chat_groups",
                 original_name: file.originalname
             });
         } catch {

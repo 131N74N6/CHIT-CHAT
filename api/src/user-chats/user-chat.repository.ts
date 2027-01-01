@@ -10,7 +10,7 @@ class UserChatRepository {
         .doc(props.id)
         .update(firebaseHelper.compact({
             message: props.message.trim(), 
-            updated_at: new Date()
+            updated_at: new Date().toDateString()
         }));
     }
 
@@ -131,17 +131,16 @@ class UserChatRepository {
     }
     
     async sendMessage(props: TUserChat["schema"]["addResult"]) {
-        const userChatRef = firebaseHelper.collectionRef(firebaseCollections.user_chats);
-        await userChatRef.set(firebaseHelper.compact({
-            id: userChatRef.id,
-            created_at: new Date(),
+        await firebaseCollections.userChatRef.set(firebaseHelper.compact({
+            id: firebaseCollections.userChatRef.id,
+            created_at: new Date().toISOString(),
             hidden_for: [],
             files: props.files || [],
             files_total: props.files ? props.files.length : 0,
             message: props.message?.trim() || "",
             receiver_id: props.receiver_id.trim(),
             sender_id: props.sender_id.trim(),
-            updated_at: new Date()
+            updated_at: new Date().toISOString()
         }));
     }
 }

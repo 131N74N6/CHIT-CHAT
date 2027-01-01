@@ -20,14 +20,11 @@ class GroupRepository {
             group_description: props.group_description?.trim(),
             group_name: props.group_name.trim(),
             group_profile_picture: props.group_profile_picture,
-            updated_at: new Date()
+            updated_at: new Date().toISOString()
         }));
     }
 
     async createGroup(props: TGroup["schema"]["addResult"]) {
-        const groupRef = firebaseHelpers.collectionRef(firebaseCollections.groups);
-        const groupMemberRef = firebaseHelpers.collectionRef(firebaseCollections.group_members);
-
         const userSnap = await firebaseCollections.users
         .doc(props.group_owner_id.trim())
         .get();
@@ -38,20 +35,20 @@ class GroupRepository {
         if (!user) throw new ChitChatApiError(404, "failed to get user");
 
         await Promise.all([
-            groupRef.set(firebaseHelpers.compact({
-                id: groupRef.id,
-                created_at: new Date(),
+            firebaseCollections.groupRef.set(firebaseHelpers.compact({
+                id: firebaseCollections.groupRef.id,
+                created_at: new Date().toISOString(),
                 group_description: props.group_description.trim(),
                 group_name: props.group_name.trim(),
                 group_profile_picture: props.group_profile_picture,
                 group_owner_id: (user as TUserData).id.trim(),
                 group_owner_name: (user as TUserData).name.trim(),
-                updated_at: new Date(),
+                updated_at: new Date().toISOString(),
             })),
-            groupMemberRef.set(firebaseHelpers.compact({
-                id: groupMemberRef.id,
-                created_at: new Date(),
-                group_id: groupRef.id,
+            firebaseCollections.groupMemberRef.set(firebaseHelpers.compact({
+                id: firebaseCollections.groupMemberRef.id,
+                created_at: new Date().toISOString(),
+                group_id: firebaseCollections.groupRef.id,
                 group_name: props.group_name.trim(),
                 group_profile_picture: props.group_profile_picture ? props.group_profile_picture.url : "-",
                 username: (user as TUserData).name.trim(),
