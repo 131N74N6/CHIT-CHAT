@@ -72,8 +72,8 @@ class GroupMemberController {
             group_id: true, limit: true, page: true, username: true
         });
 
-        const page = parseInt(req.query.page as string);
-        const limit = parseInt(req.query.limit as string);
+        const page = req.query.page;
+        const limit = req.query.limit;
 
         const members = await groupMemberService.showAllMembers(chosen.parse({
             group_id: groupId,

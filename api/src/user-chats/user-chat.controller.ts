@@ -85,8 +85,8 @@ class UserChatController {
     }
 
     async getAllMessages(req: Request, res: Response) {
-        const limit = parseInt(req.query.limit as string);
-        const page = parseInt(req.query.page as string);
+        const limit = req.query.limit;
+        const page = req.query.page;
 
         const chosen = userChatSchema.shape.filtered.pick({ 
             limit: true, page: true, receiver_id: true, sender_id: true 

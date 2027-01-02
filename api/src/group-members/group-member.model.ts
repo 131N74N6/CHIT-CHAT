@@ -20,11 +20,11 @@ export const groupMemberSchema = z.object({
         group_id: z.string({ error: "invalid group" })
         .min(1, "group is required"),
 
-        limit: z.number({ error: "invalid group member data limit" })
+        limit: z.coerce.number({ error: "invalid group member data limit" })
         .min(18, "minimum group member data limit is 18")
         .max(36, "maximum group member data limit is 36"),
 
-        page: z.number({ error: "invalid group member data page" })
+        page: z.coerce.number({ error: "invalid group member data page" })
         .min(1, "group member data page must be start from 1"),
 
         user_id: z.string({ error: "invalid user" }),

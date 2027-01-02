@@ -17,11 +17,11 @@ export const chatBotSchema = z.object({
     }),
 
     filtered: z.object({
-        limit: z.number({ error: "invalid chatbot data limit" })
+        limit: z.coerce.number({ error: "invalid chatbot data limit" })
         .min(16, "minimum chatbot data limit is 16")
         .max(32, "maximum chatbot data limit is 32"),
 
-        page: z.number({ error: "invalid chatbot data page" })
+        page: z.coerce.number({ error: "invalid chatbot data page" })
         .min(1, "minimum chatbot data page is 1"),
 
         user_id: z.string({ error: "invalid user" })

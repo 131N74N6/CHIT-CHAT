@@ -36,13 +36,13 @@ export const groupChatSchema = z.object({
     filtered: z.object({
         group_id: z.string({ error: "invalid group" }),
 
-        limit: z.number({ error: "data limit is required" })
+        limit: z.coerce.number({ error: "data limit is required" })
         .max(54, "maximum message each page is 54")
         .min(52, "minimum message each page is 52"),
 
         message_ids: z.array(z.string({ error: "invalid group chat message" })),
         
-        page: z.number({ error: "data page is required" })
+        page: z.coerce.number({ error: "data page is required" })
         .min(1, "message page must start from 1"),
 
         sender_id: z.string({ error: "invalid sender" }),

@@ -52,15 +52,15 @@ class UserController {
     
     async showAllUsers(req: Request, res: Response) {
         const searched = req.query.name as string | undefined;
-        const page = parseInt(req.query.page as string);
-        const limit = parseInt(req.query.limit as string);
+        const page = req.query.page;
+        const limit = req.query.limit;
 
-        const users = await userService.showAllUsers({
+        const users = await userService.showAllUsers(userSchema.shape.filtered.parse({
             id: requireUser(req).id,
             limit: limit,
             name: searched,
             page: page
-        });
+        }));
 
         res.status(200).json({ 
             data: users,

@@ -59,12 +59,16 @@ class GroupController {
     }
     
     async showAllJoinedGroups(req: Request, res: Response) {
-        const page = parseInt(req.query.page as string);
-        const limit = parseInt(req.query.limit as string);
+        const page = req.query.page;
+        const limit = req.query.limit;
 
-        const groups = await groupService.showAllJoinedGroups({
-            limit: limit, page: page, user_id: requireUser(req).id
+        const chosen = groupSchema.shape.filtered.pick({ 
+            limit: true, page: true, user_id: true 
         });
+
+        const groups = await groupService.showAllJoinedGroups(chosen.parse({
+            limit: limit, page: page, user_id: requireUser(req).id
+        }));
 
         res.status(200).json({
             data: groups,

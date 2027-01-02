@@ -103,8 +103,8 @@ class GroupChatController {
             group_id: true, limit: true, page: true, sender_id: true
         });
 
-        const limit = parseInt(req.query.limit as string);
-        const page = parseInt(req.query.page as string);
+        const limit = req.query.limit;
+        const page = req.query.page;
 
         const groupChats = await groupChatService.showAllMessages(chosen.parse({
             group_id: requireParam(req, "group_id"),

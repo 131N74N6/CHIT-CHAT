@@ -39,11 +39,13 @@ export const userSchema = z.object({
         id: z.string({ error: "invalid data" })
         .min(1, "user is required"),
 
-        limit: z.number({ error: "invalid user data limit" })
+        limit: z.coerce
+        .number({ error: "invalid user data limit" })
         .min(16, "minimum user data limit is 16")
         .max(32, "maximum user data limit is 32"),
 
-        page: z.number({ error: "invalid user data page" })
+        page: z.coerce
+        .number({ error: "invalid user data page" })
         .min(1, "user data page must be start from 1"),
 
         name: z.optional(z.string({ error: "invalid username" }))

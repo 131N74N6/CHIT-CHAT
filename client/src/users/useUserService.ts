@@ -187,7 +187,7 @@ export default function useUserService() {
     const showOtherUser = useQuery({
         enabled: !!receiverId && currentUserId !== receiverId,
         queryFn: async () => {
-            const endpoint = `/api/v1/users?id=${receiverId}`;
+            const endpoint = `/api/v1/users/other/${receiverId}`;
             const request = await apiRequest<UserDetail>(endpoint, { method: "GET" });
             return request.data;
         },

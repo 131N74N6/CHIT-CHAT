@@ -83,11 +83,11 @@ export const groupSchema = z.object({
         group_owner_id: z.string({ error: "invalid group owner" })
         .min(1, "group owner is required"),
 
-        limit: z.number({ error: "invalid group data limit" })
+        limit: z.coerce.number({ error: "invalid group data limit" })
         .min(16, "minimum group data limit is 16")
         .max(32, "maximum group data limit is 32"),
 
-        page: z.number({ error: "invalid group data page" })
+        page: z.coerce.number({ error: "invalid group data page" })
         .min(1, "group data page must be start from 1"),
 
         user_id: z.string({ error: "invalid user" })

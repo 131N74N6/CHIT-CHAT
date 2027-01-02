@@ -181,7 +181,7 @@ export default function useUserChatService() {
         },
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
-            const endpoint = `/api/v1/user-chats/${receiverId}&page=${pageParam}&limit=${52}`;
+            const endpoint = `/api/v1/user-chats/${receiverId}?page=${pageParam}&limit=${52}`;
             const request = await apiRequest<IUserChat[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },

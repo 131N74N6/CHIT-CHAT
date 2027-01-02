@@ -36,12 +36,16 @@ class ChatBotController {
     }
     
     async showAllChatBotResults(req: Request, res: Response) {
-        const page = parseInt(req.query.page as string);
-        const limit = parseInt(req.query.limit as string);
+        const page = req.query.page;
+        const limit = req.query.limit;
 
-        const messages = await chatBotService.showAllChatBotResults({
-            limit: limit, page: page, user_id: requireUser(req).id
+        const chosen = chatBotSchema.shape.filtered.pick({
+            limit: true, page: true, user_id: true
         });
+
+        const messages = await chatBotService.showAllChatBotResults(chosen.parse({
+            limit: limit, page: page, user_id: requireUser(req).id
+        }));
 
         res.status(200).json({ 
             data: messages,

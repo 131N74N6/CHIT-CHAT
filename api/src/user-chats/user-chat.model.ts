@@ -62,12 +62,12 @@ export const userChatSchema = z.object({
     filtered: z.object({
         message_ids: z.array(z.string({ error: "invalid messages" })),
 
-        limit: z
+        limit: z.coerce
         .number({ error: "page is required" })
         .max(54, "maximum message each page is 54")
         .min(52, "maximum message each page is 54 and the minimum message each page is 52"),
 
-        page: z
+        page: z.coerce
         .number({ error: "page is required" })
         .max(1, "maximum message page is only 1")
         .min(1, "minimum message page is only 1"),
